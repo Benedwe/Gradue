@@ -192,6 +192,7 @@ function Studio() {
         photo_url: photoPublicUrl,
         personal_message: message.trim(),
         social_handle: handle.trim() || null,
+        approval_status: 'approved',
       })
       if (insertError) throw insertError
       setSubmitted(true)
@@ -202,7 +203,7 @@ function Studio() {
     }
   }
 
-  return <div className="studio-page"><div className="studio-form-panel"><Link className="back-link" to="/">← BACK HOME</Link><p className="eyebrow">THE CLASS OF 2026</p><h1>Share your<br/><em>milestone</em></h1><p className="studio-intro">Add a photo and a few words to your graduate profile. We’d love to celebrate you.</p><label>YOUR NAME *<input value={fullName} onChange={e=>setFullName(e.target.value)} maxLength={120} placeholder="Name you’d like us to use" disabled={submitted}/></label><label>DEGREE / PROGRAMME *<input value={programme} onChange={e=>setProgramme(e.target.value)} maxLength={180} placeholder="Your programme" disabled={submitted}/></label><div className="field-row"><label>GRADUATION YEAR<input value="2026" readOnly/></label><label>SOCIAL HANDLE<input value={handle} onChange={e=>setHandle(e.target.value)} maxLength={50} placeholder="Optional" disabled={submitted}/></label></div><label>A NOTE FOR YOUR CLASSMATES *<textarea value={message} onChange={e=>setMessage(e.target.value)} maxLength={180} placeholder="A favourite memory, a thank you, or what comes next…" disabled={submitted}/><span className="counter-text">{message.length}/180</span></label><label className={imageUrl?'upload-zone has-image':'upload-zone'}>{imageUrl?<img src={imageUrl} alt="Your selected portrait"/>:<><Upload/><span>CHOOSE A PHOTO</span><small>JPG, PNG or WebP · Up to 5 MB</small></>}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>void handleFile(e.target.files?.[0])} disabled={submitted}/></label>{error&&<p className="form-error" role="alert">{error}</p>}<button className="button primary generate" onClick={submitProfile} disabled={submitting||submitted}>{submitting?'SAVING…':submitted?'PROFILE SENT':'SHARE MY PROFILE'} <ArrowRight size={17}/></button><p className="consent">By sharing, you agree that your photo and message may appear in the class gallery.</p></div><div className="studio-preview"><PortraitDisplay imageUrl={imageUrl} showControl/>{imageUrl&&<div className="generated-info"><p>CLASS OF 2026</p><h2>{fullName||'Your name'}</h2><span>{programme||'Your programme'}</span>{message&&<blockquote>“{message}”</blockquote>}</div>}{submitted&&<div className="submission-notice" role="status">Thanks for sharing, {fullName.split(' ')[0] || 'friend'}! Your profile has been saved and sent for review. It will appear in the graduate gallery once approved.</div>}</div></div>
+  return <div className="studio-page"><div className="studio-form-panel"><Link className="back-link" to="/">← BACK HOME</Link><p className="eyebrow">THE CLASS OF 2026</p><h1>Share your<br/><em>milestone</em></h1><p className="studio-intro">Add a photo and a few words to your graduate profile. We’d love to celebrate you.</p><label>YOUR NAME *<input value={fullName} onChange={e=>setFullName(e.target.value)} maxLength={120} placeholder="Name you’d like us to use" disabled={submitted}/></label><label>DEGREE / PROGRAMME *<input value={programme} onChange={e=>setProgramme(e.target.value)} maxLength={180} placeholder="Your programme" disabled={submitted}/></label><div className="field-row"><label>GRADUATION YEAR<input value="2026" readOnly/></label><label>SOCIAL HANDLE<input value={handle} onChange={e=>setHandle(e.target.value)} maxLength={50} placeholder="Optional" disabled={submitted}/></label></div><label>A NOTE FOR YOUR CLASSMATES *<textarea value={message} onChange={e=>setMessage(e.target.value)} maxLength={180} placeholder="A favourite memory, a thank you, or what comes next…" disabled={submitted}/><span className="counter-text">{message.length}/180</span></label><label className={imageUrl?'upload-zone has-image':'upload-zone'}>{imageUrl?<img src={imageUrl} alt="Your selected portrait"/>:<><Upload/><span>CHOOSE A PHOTO</span><small>JPG, PNG or WebP · Up to 5 MB</small></>}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>void handleFile(e.target.files?.[0])} disabled={submitted}/></label>{error&&<p className="form-error" role="alert">{error}</p>}<button className="button primary generate" onClick={submitProfile} disabled={submitting||submitted}>{submitting?'PUBLISHING…':submitted?'PROFILE PUBLISHED':'SHARE MY PROFILE'} <ArrowRight size={17}/></button><p className="consent">By sharing, you agree that your photo and message will be publicly visible immediately.</p></div><div className="studio-preview"><PortraitDisplay imageUrl={imageUrl} showControl/>{imageUrl&&<div className="generated-info"><p>CLASS OF 2026</p><h2>{fullName||'Your name'}</h2><span>{programme||'Your programme'}</span>{message&&<blockquote>“{message}”</blockquote>}</div>}{submitted&&<div className="submission-notice" role="status">Thanks for sharing, {fullName.split(' ')[0] || 'friend'}! Your profile is now published in the graduate gallery.</div>}</div></div>
 }
 
 function GraduatePhoto({ graduate }: { graduate: Graduate }) {
@@ -317,11 +318,13 @@ function Memories() {
       if (uploadError) throw uploadError
 
       const mediaUrl = supabase.storage.from('graduation-media').getPublicUrl(photoPath).data.publicUrl
-      const { error: insertError } = await supabase.from('graduation_memories').insert({
+      const { data: savedMemory, error: insertError } = await supabase.from('graduation_memories').insert({
         media_url: mediaUrl,
         caption: caption.trim(),
-      })
+        approval_status: 'approved',
+      }).select('id, media_url, caption, created_at').single()
       if (insertError) throw insertError
+      if (savedMemory) setMemories((existing) => [savedMemory as ClassMemory, ...existing])
 
       setSent(true)
       setCaption('')
@@ -363,7 +366,7 @@ function Memories() {
     {loadError ? <p className="form-error" role="alert">{loadError}</p> : null}
     <aside className="memory-upload-panel">
       <p className="eyebrow">ADD TO THE ALBUM</p><h2>Share a class memory</h2>
-      {sent ? <p className="success-state" role="status">Thanks for sharing! Your photo and story are saved and will appear in the album after review.</p> : null}
+      {sent ? <p className="success-state" role="status">Thanks for sharing! Your photo and story are now in the class album.</p> : null}
       <form className="memory-upload-form" onSubmit={submitMemory}>
         <label htmlFor="memory-caption">YOUR STORY</label>
         <textarea id="memory-caption" value={caption} onChange={(event) => setCaption(event.target.value)} placeholder="What’s happening in this photo?" maxLength={500} required/>
@@ -371,6 +374,7 @@ function Memories() {
           {photo ? <img src={photo.previewUrl} alt="Preview of the selected memory"/> : <><Upload aria-hidden="true"/><span>CHOOSE A PHOTO</span><small>JPG, PNG or WebP · Up to 5 MB</small></>}
           <input id="memory-photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => void choosePhoto(event.target.files?.[0])} required={!photo}/>
         </label>
+        <p className="consent">Your photo and story will be public immediately after you share them.</p>
         {error && !isLoading ? <p className="form-error" role="alert">{error}</p> : null}
         {!isSupabaseConfigured ? <p className="config-warning">Connect Supabase to save and share memories.</p> : null}
         <button className="button primary" type="submit" disabled={isSubmitting || !isSupabaseConfigured}>{isSubmitting ? 'SAVING…' : 'SHARE THIS MEMORY'} <ArrowRight size={17}/></button>
@@ -467,12 +471,14 @@ function Congratulations() {
         })
       if (uploadError) throw uploadError
 
-      const { error: insertError } = await supabase.from('congratulations').insert({
+      const { data: savedMessage, error: insertError } = await supabase.from('congratulations').insert({
         sender_name: name.trim(),
         message: message.trim(),
         photo_path: photoPath,
-      })
+        approval_status: 'approved',
+      }).select('id, sender_name, message, photo_path, created_at').single()
       if (insertError) throw insertError
+      if (savedMessage) setMessages((existing) => [savedMessage as CongratulationsMessage, ...existing])
 
       setSent(true)
       setName('')
@@ -511,7 +517,7 @@ function Congratulations() {
       </div>
       <aside className="wall-form">
         <p className="eyebrow">SEND A NOTE</p><h2>Celebrate a graduate</h2>
-        {sent ? <div className="success-state" role="status">Thank you! Your photo and message have been sent for review. They’ll appear here once approved.</div> : null}
+        {sent ? <div className="success-state" role="status">Thank you! Your photo and message are now on the congratulations wall.</div> : null}
         <form onSubmit={submitMessage}>
           <label htmlFor="congratulations-name">YOUR NAME</label>
           <input id="congratulations-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" maxLength={80} required/>
@@ -521,6 +527,7 @@ function Congratulations() {
             {photo ? <img src={photo.previewUrl} alt="Preview of your congratulations photo"/> : <><Upload aria-hidden="true"/><span>ADD A PHOTO</span><small>JPG, PNG or WebP · Up to 5 MB</small></>}
             <input id="congratulations-photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => void choosePhoto(event.target.files?.[0])} required={!photo}/>
           </label>
+          <p className="consent">Your photo and message will be visible to everyone immediately after submission.</p>
           {error ? <p className="form-error" role="alert">{error}</p> : null}
           <button className="button primary" type="submit" disabled={isSubmitting}>{isSubmitting ? 'SENDING…' : 'SEND YOUR NOTE'} <ArrowRight size={17}/></button>
         </form>

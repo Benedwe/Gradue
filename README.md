@@ -1,6 +1,6 @@
 # BEYOND THE STARS
 
-An online class celebration for the St. Joseph University in Tanzania 19th Graduation Ceremony, 11 December 2026. Graduates can share a portrait and personal note for review, and classmates can browse profiles and leave congratulations.
+An online class celebration for the St. Joseph University in Tanzania 19th Graduation Ceremony, 11 December 2026. Graduates can publish a portrait and personal note, and classmates can add photos and captions to the public memories album or share congratulations.
 
 ## Run locally
 
@@ -21,12 +21,12 @@ Vite embeds every `VITE_` variable in browser code. The Supabase publishable key
 ## Supabase setup
 
 1. Create a Supabase project.
-2. Run `supabase/migrations/20261128_beyond_the_stars.sql` in the SQL editor.
+2. Run the SQL migrations in `supabase/migrations/` in timestamp order in the SQL editor. This includes the original schema migration and the later photo, permissions, and immediate-publication migrations.
 3. Enable Supabase Authentication and create administrator users.
 4. Insert matching administrator records into `public.administrators` with their authenticated `auth.users.id` and role.
 5. Use the publishable key in the frontend and never place a secret or `service_role` key in frontend environment variables.
 
-The migration creates graduate, memory, congratulations, and administrator tables; approval and public-read RLS policies; storage policies; indexes; and the `graduation-media` storage bucket.
+The migrations create graduate, memory, congratulations, and administrator tables; RLS policies; storage policies; indexes; and the `graduation-media` storage bucket. New public profiles, memories, and congratulations are published immediately. Existing rows that are still pending are not automatically changed.
 
 ## Production build
 
@@ -56,10 +56,10 @@ The site includes:
 - Live timezone-aware countdown
 - Graduate gallery and individual profile pages
 - Memories timeline
-- Moderated congratulations interface
+- Public congratulations and memories interfaces
 - Supabase-ready graduate submissions and administration
 
-For production, approve submissions in Supabase or add the protected admin moderation UI. Public insert policies intentionally keep new records pending.
+User-submitted names, messages, captions, and photos are public as soon as they are submitted. The app validates and compresses images and limits uploads to 5 MB; keep RLS and the restricted Storage path policy enabled.
 
 Currently, two official plugins are available:
 
