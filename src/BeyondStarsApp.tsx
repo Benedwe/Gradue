@@ -155,7 +155,7 @@ function Studio() {
       return
     }
     if (!isSupabaseConfigured) {
-      setError('Profile submissions are unavailable until the Supabase connection is configured.')
+      setError('Profile submissions are temporarily unavailable. Please try again later.')
       return
     }
 
@@ -203,7 +203,7 @@ function Studio() {
     }
   }
 
-  return <div className="studio-page"><div className="studio-form-panel"><Link className="back-link" to="/">← BACK HOME</Link><p className="eyebrow">THE CLASS OF 2026</p><h1>Share your<br/><em>milestone</em></h1><p className="studio-intro">Add a photo and a few words to your graduate profile. We’d love to celebrate you.</p><label>YOUR NAME *<input value={fullName} onChange={e=>setFullName(e.target.value)} maxLength={120} placeholder="Name you’d like us to use" disabled={submitted}/></label><label>DEGREE / PROGRAMME *<input value={programme} onChange={e=>setProgramme(e.target.value)} maxLength={180} placeholder="Your programme" disabled={submitted}/></label><div className="field-row"><label>GRADUATION YEAR<input value="2026" readOnly/></label><label>SOCIAL HANDLE<input value={handle} onChange={e=>setHandle(e.target.value)} maxLength={50} placeholder="Optional" disabled={submitted}/></label></div><label>A NOTE FOR YOUR CLASSMATES *<textarea value={message} onChange={e=>setMessage(e.target.value)} maxLength={180} placeholder="A favourite memory, a thank you, or what comes next…" disabled={submitted}/><span className="counter-text">{message.length}/180</span></label><label className={imageUrl?'upload-zone has-image':'upload-zone'}>{imageUrl?<img src={imageUrl} alt="Your selected portrait"/>:<><Upload/><span>CHOOSE A PHOTO</span><small>JPG, PNG or WebP · Up to 5 MB</small></>}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>void handleFile(e.target.files?.[0])} disabled={submitted}/></label>{error&&<p className="form-error" role="alert">{error}</p>}<button className="button primary generate" onClick={submitProfile} disabled={submitting||submitted}>{submitting?'PUBLISHING…':submitted?'PROFILE PUBLISHED':'SHARE MY PROFILE'} <ArrowRight size={17}/></button><p className="consent">By sharing, you agree that your photo and message will be publicly visible immediately.</p></div><div className="studio-preview"><PortraitDisplay imageUrl={imageUrl} showControl/>{imageUrl&&<div className="generated-info"><p>CLASS OF 2026</p><h2>{fullName||'Your name'}</h2><span>{programme||'Your programme'}</span>{message&&<blockquote>“{message}”</blockquote>}</div>}{submitted&&<div className="submission-notice" role="status">Thanks for sharing, {fullName.split(' ')[0] || 'friend'}! Your profile is now published in the graduate gallery.</div>}</div></div>
+  return <div className="studio-page"><div className="studio-form-panel"><Link className="back-link" to="/">← BACK HOME</Link><p className="eyebrow">THE CLASS OF 2026</p><h1>Share your<br/><em>milestone</em></h1><p className="studio-intro">Add a photo and a few words to your graduate profile. We’d love to celebrate you.</p><label>YOUR NAME *<input value={fullName} onChange={e=>setFullName(e.target.value)} maxLength={120} placeholder="Name you’d like us to use" disabled={submitted}/></label><label>DEGREE / PROGRAMME *<input value={programme} onChange={e=>setProgramme(e.target.value)} maxLength={180} placeholder="Your programme" disabled={submitted}/></label><div className="field-row"><label>GRADUATION YEAR<input value="2026" readOnly/></label><label>SOCIAL HANDLE<input value={handle} onChange={e=>setHandle(e.target.value)} maxLength={50} placeholder="Optional" disabled={submitted}/></label></div><label>A NOTE FOR YOUR CLASSMATES *<textarea value={message} onChange={e=>setMessage(e.target.value)} maxLength={180} placeholder="A favourite memory, a thank you, or what comes next…" disabled={submitted}/><span className="counter-text">{message.length}/180</span></label><label className={imageUrl?'upload-zone has-image':'upload-zone'}>{imageUrl?<img src={imageUrl} alt="Your selected portrait"/>:<><Upload/><span>CHOOSE A PHOTO</span><small>JPG, PNG or WebP · Up to 5 MB</small></>}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>void handleFile(e.target.files?.[0])} disabled={submitted}/></label>{error&&<p className="form-error" role="alert">{error}</p>}<button className="button primary generate" onClick={submitProfile} disabled={submitting||submitted||!isSupabaseConfigured}>{submitting?'PUBLISHING…':submitted?'PROFILE PUBLISHED':'SHARE MY PROFILE'} <ArrowRight size={17}/></button></div><div className="studio-preview"><PortraitDisplay imageUrl={imageUrl} showControl/>{imageUrl&&<div className="generated-info"><p>CLASS OF 2026</p><h2>{fullName||'Your name'}</h2><span>{programme||'Your programme'}</span>{message&&<blockquote>“{message}”</blockquote>}</div>}{submitted&&<div className="submission-notice" role="status">Thanks for sharing, {fullName.split(' ')[0] || 'friend'}! Your profile is now published in the graduate gallery.</div>}</div></div>
 }
 
 function GraduatePhoto({ graduate }: { graduate: Graduate }) {
@@ -374,9 +374,7 @@ function Memories() {
           {photo ? <img src={photo.previewUrl} alt="Preview of the selected memory"/> : <><Upload aria-hidden="true"/><span>CHOOSE A PHOTO</span><small>JPG, PNG or WebP · Up to 5 MB</small></>}
           <input id="memory-photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => void choosePhoto(event.target.files?.[0])} required={!photo}/>
         </label>
-        <p className="consent">Your photo and story will be public immediately after you share them.</p>
         {error && !isLoading ? <p className="form-error" role="alert">{error}</p> : null}
-        {!isSupabaseConfigured ? <p className="config-warning">Connect Supabase to save and share memories.</p> : null}
         <button className="button primary" type="submit" disabled={isSubmitting || !isSupabaseConfigured}>{isSubmitting ? 'SAVING…' : 'SHARE THIS MEMORY'} <ArrowRight size={17}/></button>
       </form>
     </aside>
@@ -450,7 +448,7 @@ function Congratulations() {
       return
     }
     if (!isSupabaseConfigured) {
-      setError('Messages are temporarily unavailable. Please try again later.')
+      setError('This message could not be sent right now. Please try again later.')
       return
     }
 
@@ -527,7 +525,6 @@ function Congratulations() {
             {photo ? <img src={photo.previewUrl} alt="Preview of your congratulations photo"/> : <><Upload aria-hidden="true"/><span>ADD A PHOTO</span><small>JPG, PNG or WebP · Up to 5 MB</small></>}
             <input id="congratulations-photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => void choosePhoto(event.target.files?.[0])} required={!photo}/>
           </label>
-          <p className="consent">Your photo and message will be visible to everyone immediately after submission.</p>
           {error ? <p className="form-error" role="alert">{error}</p> : null}
           <button className="button primary" type="submit" disabled={isSubmitting}>{isSubmitting ? 'SENDING…' : 'SEND YOUR NOTE'} <ArrowRight size={17}/></button>
         </form>
@@ -538,6 +535,6 @@ function Congratulations() {
 
 function About(){return <section className="page-section about-page"><header className="page-header"><p className="eyebrow">SJUIT · 19TH GRADUATION CEREMONY</p><h1>A celebration<br/><em>of this class.</em></h1></header><div className="about-copy"><p>BEYOND THE STARS celebrates the hard work, friendships and achievements of the St. Joseph University in Tanzania Class of 2026.</p><p>On 11 December 2026, we’ll come together to mark how far we’ve come and to cheer each other on for what comes next.</p></div></section>}
 
-function Admin(){const {graduates,isLoading}=useGraduateData();return <section className="page-section admin-page"><header className="page-header"><p className="eyebrow">SITE ADMINISTRATION</p><h1>Submission <em>overview</em></h1></header>{isSupabaseConfigured?<div className="admin-grid"><article><strong>{isLoading?'…':graduates.length}</strong><span>Graduate submissions</span></article><article><strong>3</strong><span>Pending approvals</span></article><article><strong>3</strong><span>Congratulations</span></article><article><strong>Secure</strong><span>RLS session</span></article></div>:<div className="config-warning">Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to enable secure authentication and moderation.</div>}</section>}
+function Admin(){const {graduates,isLoading}=useGraduateData();return <section className="page-section admin-page"><header className="page-header"><p className="eyebrow">SITE ADMINISTRATION</p><h1>Submission <em>overview</em></h1></header>{isSupabaseConfigured?<div className="admin-grid"><article><strong>{isLoading?'…':graduates.length}</strong><span>Graduate submissions</span></article><article><strong>3</strong><span>Pending approvals</span></article><article><strong>3</strong><span>Congratulations</span></article><article><strong>Secure</strong><span>RLS session</span></article></div>:null}</section>}
 
 export default function BeyondStarsApp(){return <BrowserRouter><Shell><Routes><Route path="/" element={<Home/>}/><Route path="/create" element={<Studio/>}/><Route path="/graduates" element={<Gallery/>}/><Route path="/graduate/:slug" element={<Profile/>}/><Route path="/memories" element={<Memories/>}/><Route path="/congratulations" element={<Congratulations/>}/><Route path="/about" element={<About/>}/><Route path="/admin" element={<Admin/>}/></Routes></Shell></BrowserRouter>}
