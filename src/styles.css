@@ -97,3 +97,34 @@ hologram-loading{display:block;width:100%;height:100%}.hologram-fallback{positio
 .hero-enter-four{animation-delay:.32s}
 @keyframes hero-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.hero-enter{opacity:1;animation:none}}
+.wall-message-card{display:flex;align-items:flex-start;gap:18px;padding:18px;border:1px solid rgba(220,204,185,.12);border-radius:8px;background:rgba(27,27,28,.78)}
+.wall-message-photo{width:96px;height:120px;flex:0 0 96px;object-fit:cover;object-position:center;border-radius:5px;background:#191a1c}
+.wall-message-copy{min-width:0}
+.wall-message-copy p{margin:4px 0 14px;line-height:1.7;overflow-wrap:anywhere}
+.wall-message-copy span{color:#c5a07c;font-size:12px}
+.wall-form form{display:grid;gap:10px}
+.wall-form form>label:not(.wall-photo-upload){color:#c6b7a7;font:600 10px 'Manrope',sans-serif;letter-spacing:.08em;margin-top:8px}
+.wall-form input,.wall-form textarea{width:100%;box-sizing:border-box;border-radius:5px;color:#f0e6dc;padding:12px;font:inherit}
+.wall-form textarea{min-height:120px;resize:vertical}
+.wall-photo-upload{min-height:128px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px dashed rgba(220,204,185,.28);border-radius:7px;color:#d2a980;cursor:pointer;overflow:hidden;text-align:center}
+.wall-photo-upload>svg{width:22px;height:22px}
+.wall-photo-upload>span{font:700 10px 'Manrope',sans-serif;letter-spacing:.08em}
+.wall-photo-upload>small{color:#bcb5ad;font-size:11px}
+.wall-photo-upload input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.wall-photo-upload:focus-within{outline:2px solid #d2a980;outline-offset:3px}
+.wall-photo-upload img{display:block;width:100%;height:210px;object-fit:contain;background:#191a1c}
+.wall-form button:disabled{opacity:.65;cursor:wait}
+@media(max-width:600px){.wall-message-card{gap:12px;padding:13px}.wall-message-photo{width:76px;height:100px;flex-basis:76px}}
+.memory-photo-gallery figcaption{padding:10px 12px;color:#d1c8be;font-size:12px;line-height:1.6}
+.memory-upload-panel{width:min(100%,680px);box-sizing:border-box;margin:48px auto 0;padding:28px;border:1px solid rgba(220,204,185,.16);border-radius:8px;background:rgba(27,27,28,.78)}
+.memory-upload-panel h2{margin:8px 0 22px;font:500 24px 'Manrope',sans-serif;color:#f0e6dc}
+.memory-upload-form{display:grid;gap:12px}
+.memory-upload-form>label:not(.memory-upload){margin-top:6px;color:#c6b7a7;font:600 10px 'Manrope',sans-serif;letter-spacing:.08em}
+.memory-upload-form textarea{box-sizing:border-box;width:100%;min-height:100px;padding:12px;border:1px solid rgba(220,204,185,.16);border-radius:5px;background:#1a1b1e;color:#f0e6dc;font:inherit;resize:vertical}
+.memory-upload-form textarea:focus{outline:2px solid #d2a980;outline-offset:2px}
+.memory-upload-form .memory-upload{position:relative;min-height:136px;margin:4px 0;border:1px dashed rgba(220,204,185,.28);border-radius:7px;color:#d2a980;cursor:pointer}
+.memory-upload-form .memory-upload img{display:block;width:100%;height:220px;object-fit:contain;background:#191a1c}
+.memory-upload-form .memory-upload input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.memory-upload-form .memory-upload:focus-within{outline:2px solid #d2a980;outline-offset:3px}
+.memory-upload-form button:disabled{opacity:.6;cursor:not-allowed}
+@media(max-width:600px){.memory-upload-panel{margin-top:32px;padding:20px}}
