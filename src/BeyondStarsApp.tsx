@@ -117,7 +117,7 @@ function Countdown() {
 
 function Shell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
-  return <div className="app-shell"><header className="topbar"><Link className="brand" to="/" aria-label="Beyond the Stars, St. Joseph University in Tanzania"><img className="brand-badge" src="/sjuit-badge.jpeg" alt="St. Joseph University in Tanzania official badge"/><span>BEYOND<br/><b>THE STARS</b></span></Link><nav className={open ? 'nav open' : 'nav'}>{navItems.map(([label,path]) => <NavLink key={path} to={path} onClick={() => setOpen(false)}>{label}</NavLink>)}</nav><button className="menu-button" onClick={() => setOpen(!open)} aria-label="Toggle navigation">{open ? <X/> : <Menu/>}</button></header><main>{children}</main></div>
+  return <div className="app-shell"><header className="topbar"><Link className="brand" to="/" aria-label="Beyond the Stars, St. Joseph University in Tanzania"><img className="brand-badge" src="/sjuit-badge.webp" alt="St. Joseph University in Tanzania official badge"/><span>BEYOND<br/><b>THE STARS</b></span></Link><nav className={open ? 'nav open' : 'nav'}>{navItems.map(([label,path]) => <NavLink key={path} to={path} onClick={() => setOpen(false)}>{label}</NavLink>)}</nav><button className="menu-button" onClick={() => setOpen(!open)} aria-label="Toggle navigation">{open ? <X/> : <Menu/>}</button></header><main>{children}</main></div>
 }
 
 function Home() {
