@@ -56,14 +56,14 @@ hologram-loading{display:block;width:100%;height:100%}.hologram-fallback{positio
 .hologram-overlay{position:absolute;z-index:3;inset:0;pointer-events:none;opacity:0;transition:opacity .35s ease;background:repeating-linear-gradient(0deg,rgba(133,236,255,.12) 0 1px,transparent 1px 5px),linear-gradient(112deg,transparent 24%,rgba(120,239,255,.12) 42%,rgba(236,184,255,.1) 49%,transparent 67%);background-size:auto,220% 100%;mix-blend-mode:screen}
 .is-holographic .hologram-overlay{opacity:.8;animation:hologram-sheen 7s ease-in-out infinite}
 .portrait-display.is-holographic .portrait-placeholder{filter:hue-rotate(145deg) saturate(1.3);box-shadow:0 0 36px rgba(67,202,246,.2)}
-.hologram-toggle{position:absolute;z-index:5;right:20px;top:20px;border:1px solid rgba(224,239,246,.4);border-radius:999px;background:rgba(17,18,20,.76);color:#f0e6dc;padding:10px 14px;font:600 11px 'Manrope',sans-serif;letter-spacing:.04em;cursor:pointer;backdrop-filter:blur(10px);transition:background .2s ease,border-color .2s ease}
+.hologram-toggle{position:absolute;z-index:5;right:20px;top:96px;border:1px solid rgba(224,239,246,.4);border-radius:999px;background:rgba(17,18,20,.76);color:#f0e6dc;padding:10px 14px;font:600 11px 'Manrope',sans-serif;letter-spacing:.04em;cursor:pointer;backdrop-filter:blur(10px);transition:background .2s ease,border-color .2s ease}
 .hologram-toggle:hover,.hologram-toggle:focus-visible{background:rgba(210,169,128,.92);border-color:#e0c09d;color:#171310}
 .hologram-toggle:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .submission-notice{position:absolute;z-index:6;top:20px;left:20px;right:140px;padding:12px 16px;background:rgba(22,25,23,.9);border:1px solid rgba(171,207,164,.35);color:#d7e8d0;border-radius:6px;font-size:12px;line-height:1.5}
 @keyframes hologram-sheen{0%,100%{background-position:0 0,-130% 0}50%{background-position:0 0,130% 0}}
 @keyframes hologram-breathe{0%,100%{opacity:.58;transform:scale(.995)}50%{opacity:.95;transform:scale(1.008)}}
 @media(prefers-reduced-motion:reduce){.is-holographic .hologram-overlay,.portrait-display.is-holographic:before{animation:none}.portrait-display img{transition:none}}
-@media(max-width:760px){.hologram-toggle{right:12px;top:12px}.portrait-display.is-holographic img{transform:none}.submission-notice{top:12px;left:12px;right:120px}}
+@media(max-width:760px){.hologram-toggle{right:12px;top:78px}.portrait-display.is-holographic img{transform:none}.submission-notice{top:12px;left:12px;right:120px}}
 .card-image{background:#191a1c;display:grid;place-items:center}
 .card-image:after{background:linear-gradient(180deg,transparent 74%,rgba(12,12,13,.46));pointer-events:none}
 .card-image img{position:relative;z-index:0;width:100%;height:100%;object-fit:contain;object-position:center;background:#191a1c;filter:none}
@@ -128,3 +128,21 @@ hologram-loading{display:block;width:100%;height:100%}.hologram-fallback{positio
 .memory-upload-form .memory-upload:focus-within{outline:2px solid #d2a980;outline-offset:3px}
 .memory-upload-form button:disabled{opacity:.6;cursor:not-allowed}
 @media(max-width:600px){.memory-upload-panel{margin-top:32px;padding:20px}}
+.hologram-message{position:absolute;z-index:4;left:50%;bottom:7%;width:min(76%,480px);box-sizing:border-box;padding:14px 70px 14px 18px;transform:translateX(-50%);border:1px solid rgba(133,236,255,.38);border-radius:8px;background:linear-gradient(125deg,rgba(8,19,27,.88),rgba(21,18,37,.78));box-shadow:0 0 28px rgba(67,202,246,.18),inset 0 0 18px rgba(133,236,255,.06);backdrop-filter:blur(12px);color:#effaff;pointer-events:auto;animation:hologram-message-arrive .45s ease both}
+.hologram-message p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:0 0 7px;font:500 13px/1.55 'Manrope',sans-serif;text-shadow:0 0 12px rgba(133,236,255,.25)}
+.hologram-message span{color:#b4dbe6;font-size:10px;letter-spacing:.06em}
+.hologram-message button{position:absolute;right:12px;bottom:12px;padding:7px 9px;border:1px solid rgba(133,236,255,.32);border-radius:999px;background:rgba(9,17,24,.7);color:#c9f4ff;font:700 9px 'Manrope',sans-serif;letter-spacing:.08em;cursor:pointer}
+.hologram-message button:hover,.hologram-message button:focus-visible{border-color:#a4eaff;background:rgba(47,123,149,.48);outline:2px solid #b9efff;outline-offset:2px}
+@keyframes hologram-message-arrive{from{opacity:.4;filter:blur(2px)}to{opacity:1;filter:blur(0)}}
+@media(max-width:760px){.hologram-message{bottom:5%;width:88%;padding:11px 61px 11px 13px}.hologram-message p{font-size:11px}.hologram-message button{right:8px;bottom:9px}}
+@media(prefers-reduced-motion:reduce){.hologram-message{animation:none}}
+.ar-camera-feed{display:none}
+.portrait-display.is-camera-view{background:#000}
+.is-camera-view .ar-camera-feed{position:absolute;z-index:0;inset:0;display:block;width:100%;height:100%;object-fit:cover;filter:brightness(.62) saturate(.78)}
+.portrait-display.is-camera-view>img{position:relative;z-index:1;width:min(58%,480px);height:52%;object-fit:contain;object-position:center;border:1px solid rgba(133,236,255,.42);border-radius:18px;background:rgba(9,18,27,.3);box-shadow:0 0 42px rgba(82,213,255,.32),0 18px 80px rgba(0,0,0,.48)}
+.portrait-display.is-camera-view .hologram-overlay{z-index:2;opacity:.7}
+.camera-view-toggle{position:absolute;z-index:6;top:96px;left:20px;padding:10px 14px;border:1px solid rgba(133,236,255,.42);border-radius:999px;background:rgba(7,16,23,.84);color:#e7faff;font:700 10px 'Manrope',sans-serif;letter-spacing:.07em;cursor:pointer;backdrop-filter:blur(10px)}
+.camera-view-toggle:hover,.camera-view-toggle:focus-visible{background:rgba(37,92,111,.9);outline:2px solid #b9efff;outline-offset:3px}
+.camera-view-toggle:disabled{opacity:.65;cursor:wait}
+.camera-view-error{position:absolute;z-index:7;top:142px;left:20px;max-width:min(420px,calc(100% - 40px));margin:0;padding:12px 15px;border:1px solid rgba(255,160,153,.45);border-radius:7px;background:rgba(32,14,18,.93);color:#ffe5e2;font-size:12px;line-height:1.5}
+@media(max-width:760px){.camera-view-toggle{top:78px;left:12px;padding:9px 11px;font-size:9px}.camera-view-error{top:122px;left:12px;max-width:calc(100% - 24px)}.portrait-display.is-camera-view>img{width:66%;height:48%;border-radius:14px}}
