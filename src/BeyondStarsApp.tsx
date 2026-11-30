@@ -348,7 +348,7 @@ function Memories() {
   }
 
   return <section className="page-section memories-page">
-    <header className="page-header"><p className="eyebrow">CLASS MEMORIES</p><h1>The moments<br/><em>we’ll keep.</em></h1><p>Photos and stories shared by classmates. Select any photo to see it full size.</p></header>
+    <header className="page-header"><p className="eyebrow">CLASS MEMORIES</p><h1>The moments<br/><em>we’ll keep.</em></h1></header>
     <div className="memory-timeline">{items.map(([year, title, text]) => <article key={year}><span>{year}</span><div><h3>{title}</h3><p>{text}</p></div></article>)}</div>
     {isLoading ? <p className="loading-state" role="status">Loading shared memories…</p> : null}
     <div className="memory-photo-gallery" aria-label="Shared class photos">
