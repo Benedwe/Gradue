@@ -90,3 +90,10 @@ hologram-loading{display:block;width:100%;height:100%}.hologram-fallback{positio
 .hero-class-photo{display:block;width:min(68%,1050px);height:82%;object-fit:contain;object-position:center right;filter:saturate(.9);mask-image:linear-gradient(90deg,transparent 0%,#000 17%,#000 92%,transparent 100%)}
 .hero-visual:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#101113 0%,rgba(16,17,19,.94) 21%,rgba(16,17,19,.28) 49%,transparent 76%),linear-gradient(0deg,#101113 0%,transparent 20%,transparent 88%,#101113 100%)}
 @media(max-width:900px){.hero-visual{inset:0;justify-content:center;align-items:flex-start;opacity:1}.hero-class-photo{width:100%;height:auto;max-height:61%;margin-top:72px;object-position:center top;mask-image:linear-gradient(180deg,#000 0%,#000 63%,transparent 100%)}.hero-visual:after{background:linear-gradient(180deg,transparent 14%,rgba(16,17,19,.08) 42%,#101113 90%)}}
+.hero-enter{opacity:0;animation:hero-enter .55s ease-out forwards}
+.hero-enter-one{animation-delay:.04s}
+.hero-enter-two{animation-delay:.12s}
+.hero-enter-three{animation-delay:.22s}
+.hero-enter-four{animation-delay:.32s}
+@keyframes hero-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.hero-enter{opacity:1;animation:none}}

@@ -9,12 +9,14 @@ npm install
 npm run dev
 ```
 
-Create a `.env.local` file when connecting Supabase:
+Copy `.env.example` to `.env.local` and add your Supabase project values:
 
 ```env
 VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-public-anon-key
+VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 ```
+
+Vite embeds every `VITE_` variable in browser code. The Supabase publishable key is designed for public clients; database access must be protected by Row Level Security. Never add a Supabase secret or `service_role` key to this file or any `VITE_` variable. Keep server-only secrets in a private backend environment.
 
 ## Supabase setup
 
@@ -22,7 +24,7 @@ VITE_SUPABASE_ANON_KEY=your-public-anon-key
 2. Run `supabase/migrations/20261128_beyond_the_stars.sql` in the SQL editor.
 3. Enable Supabase Authentication and create administrator users.
 4. Insert matching administrator records into `public.administrators` with their authenticated `auth.users.id` and role.
-5. Keep the anon key public and never place a service-role key in frontend environment variables.
+5. Use the publishable key in the frontend and never place a secret or `service_role` key in frontend environment variables.
 
 The migration creates graduate, memory, congratulations, and administrator tables; approval and public-read RLS policies; storage policies; indexes; and the `graduation-media` storage bucket.
 
@@ -33,7 +35,7 @@ npm run build
 npm run preview
 ```
 
-The Vite app can be deployed directly to Vercel. Configure the Supabase environment variables in the Vercel project settings.
+The Vite app can be deployed directly to Vercel. Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in the Vercel project settings as environment variables. These values are public to site visitors; never configure a Supabase secret or `service_role` key for the client build.
 
 ## Add graduate names
 
