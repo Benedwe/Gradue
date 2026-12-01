@@ -10,6 +10,42 @@ const navItems = [['Home','/'],['Graduate profile','/create'],['Graduates','/gra
 const graduationTarget = Date.UTC(2026, 11, 10, 21, 0, 0)
 const memoryPhotos = Array.from({ length: 27 }, (_, index) => `/memories/memory-${String(index + 1).padStart(2, '0')}.webp`)
 const congratulationsPhotoPathPattern = /^congratulations\/[0-9a-f-]{36}\.webp$/
+const programmeGroups = [
+  {
+    institution: 'SJUCET',
+    programmes: [
+      'Bachelor of Science in Mechanical Engineering',
+      'Bachelor of Science in Mechatronics Engineering',
+      'Bachelor of Science in Electrical and Electronic Engineering (EEE)',
+      'Bachelor of Science in Electronics and Computer Engineering',
+      'Bachelor of Science in Electronics and Telecommunication Engineering (ETE)',
+      'Bachelor of Science in Information Systems and Network Engineering (ISNE)',
+      'Bachelor of Science in Civil Engineering (CE)',
+      'Bachelor of Science in Quantity Surveying',
+      'Bachelor of Science in Computer Engineering and Information Technology (CEIT)',
+      'Bachelor of Science in Artificial Intelligence and Machine Learning',
+      'Bachelor of Science in Computer Science',
+      'Ordinary Diploma in Civil Engineering (CE)',
+      'Ordinary Diploma in Electrical and Electronics Engineering (EEE)',
+      'Ordinary Diploma in Electronics and Telecommunication Engineering (ECE)',
+      'Ordinary Diploma in Mechanical Engineering (ME)',
+      'Ordinary Diploma in Mechatronics Engineering',
+      'Ordinary Diploma in Industrial Engineering and Manufacturing Systems',
+      'Ordinary Diploma in Computer Engineering and Information Technology (CEIT)',
+      'Ordinary Diploma in Information Technology (IT)',
+    ],
+  },
+  {
+    institution: 'SJCHS',
+    programmes: [
+      'Doctor of Medicine (MD)',
+      'Diploma in Nursing and Midwifery',
+      'Diploma in Pharmaceutical Sciences',
+      'Diploma in Clinical Medicine',
+    ],
+  },
+] as const
+const catalogueProgrammes = programmeGroups.flatMap(({ programmes }) => programmes)
 
 type CongratulationsMessage = {
   id: string
@@ -56,6 +92,7 @@ async function compressPhoto(file: File): Promise<Blob> {
 function useGraduateData() {
   const [graduates, setGraduates] = useState<Graduate[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -63,31 +100,44 @@ function useGraduateData() {
       try {
         const { graduates: seedGraduates } = await import('./data')
         const graduatesBySlug = new Map(seedGraduates.map((graduate) => [graduate.slug, graduate]))
+        let errorMessage = ''
 
         if (isSupabaseConfigured) {
           try {
             const supabase = await getSupabaseClient()
-            if (supabase) {
-              const { data } = await supabase
+            if (!supabase) throw new Error('Supabase is not configured.')
+
+            const pageSize = 500
+            for (let from = 0; ; from += pageSize) {
+              const { data, error } = await supabase
                 .from('graduates')
                 .select('id, full_name, slug, registration_number, programme, graduation_year, photo_url, personal_message, entry_year, study_years, is_featured')
                 .eq('approval_status', 'approved')
                 .order('created_at', { ascending: false })
-                .limit(500)
+                .order('id', { ascending: true })
+                .range(from, from + pageSize - 1)
 
+              if (error) throw error
               data?.forEach((graduate) => graduatesBySlug.set(graduate.slug, {
                 ...graduate,
                 registration_number: graduate.registration_number ?? '',
               }))
+              if (!data || data.length < pageSize) break
             }
           } catch {
-            // Keep the bundled class directory available when Supabase is unreachable.
+            errorMessage = 'Some graduate profiles could not be loaded. Please refresh to try again.'
           }
         }
 
-        if (!cancelled) setGraduates(Array.from(graduatesBySlug.values()))
+        if (!cancelled) {
+          setGraduates(Array.from(graduatesBySlug.values()))
+          setLoadError(errorMessage)
+        }
       } catch {
-        if (!cancelled) setGraduates([])
+        if (!cancelled) {
+          setGraduates([])
+          setLoadError('Graduate profiles could not be loaded. Please refresh to try again.')
+        }
       } finally {
         if (!cancelled) setIsLoading(false)
       }
@@ -98,7 +148,7 @@ function useGraduateData() {
     return () => { cancelled = true }
   }, [])
 
-  return { graduates, isLoading }
+  return { graduates, isLoading, loadError }
 }
 
 function Countdown() {
@@ -206,7 +256,7 @@ function Studio() {
     }
   }
 
-  return <div className="studio-page"><div className="studio-form-panel"><Link className="back-link" to="/">← BACK HOME</Link><p className="eyebrow">THE CLASS OF 2026</p><h1>Share your<br/><em>milestone</em></h1><p className="studio-intro">Add a photo and a few words to your graduate profile. We’d love to celebrate you.</p><label>YOUR NAME *<input value={fullName} onChange={e=>setFullName(e.target.value)} maxLength={120} placeholder="Name you’d like us to use" disabled={submitted}/></label><label>DEGREE / PROGRAMME *<input value={programme} onChange={e=>setProgramme(e.target.value)} maxLength={180} placeholder="Your programme" disabled={submitted}/></label><div className="field-row"><label>GRADUATION YEAR<input value="2026" readOnly/></label><label>SOCIAL HANDLE<input value={handle} onChange={e=>setHandle(e.target.value)} maxLength={50} placeholder="Optional" disabled={submitted}/></label></div><label>A NOTE FOR YOUR CLASSMATES *<textarea value={message} onChange={e=>setMessage(e.target.value)} maxLength={180} placeholder="A favourite memory, a thank you, or what comes next…" disabled={submitted}/><span className="counter-text">{message.length}/180</span></label><label className={imageUrl?'upload-zone has-image':'upload-zone'}>{imageUrl?<img src={imageUrl} alt="Your selected portrait"/>:<><Upload/><span>CHOOSE A PHOTO</span><small>JPG, PNG or WebP · Up to 5 MB</small></>}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>void handleFile(e.target.files?.[0])} disabled={submitted}/></label>{error&&<p className="form-error" role="alert">{error}</p>}{submitted&&<div className="success-state" role="status">Your profile is published. <Link to="/graduates">View it in the graduate gallery</Link>.</div>}<button className="button primary generate" onClick={submitProfile} disabled={submitting||submitted||!isSupabaseConfigured}>{submitting?'PUBLISHING…':submitted?'PROFILE PUBLISHED':'SHARE MY PROFILE'} <ArrowRight size={17}/></button></div><div className="studio-preview"><PortraitDisplay imageUrl={imageUrl} showControl/>{imageUrl&&<div className="generated-info"><p>CLASS OF 2026</p><h2>{fullName||'Your name'}</h2><span>{programme||'Your programme'}</span>{message&&<blockquote>“{message}”</blockquote>}</div>}{submitted&&<div className="submission-notice" role="status">Thanks for sharing, {fullName.split(' ')[0] || 'friend'}! Your profile is now published in the graduate gallery.</div>}</div></div>
+  return <div className="studio-page"><div className="studio-form-panel"><Link className="back-link" to="/">← BACK HOME</Link><p className="eyebrow">THE CLASS OF 2026</p><h1>Share your<br/><em>milestone</em></h1><p className="studio-intro">Add a photo and a few words to your graduate profile. We’d love to celebrate you.</p><label>YOUR NAME *<input value={fullName} onChange={e=>setFullName(e.target.value)} maxLength={120} placeholder="Name you’d like us to use" disabled={submitted}/></label><label>DEGREE / PROGRAMME *<select value={programme} onChange={e=>setProgramme(e.target.value)} disabled={submitted}><option value="" disabled>Select your course</option>{programmeGroups.map(({ institution, programmes }) => <optgroup key={institution} label={institution}>{programmes.map((course) => <option key={course} value={course}>{course}</option>)}</optgroup>)}</select></label><div className="field-row"><label>GRADUATION YEAR<input value="2026" readOnly/></label><label>SOCIAL HANDLE<input value={handle} onChange={e=>setHandle(e.target.value)} maxLength={50} placeholder="Optional" disabled={submitted}/></label></div><label>A NOTE FOR YOUR CLASSMATES *<textarea value={message} onChange={e=>setMessage(e.target.value)} maxLength={180} placeholder="A favourite memory, a thank you, or what comes next…" disabled={submitted}/><span className="counter-text">{message.length}/180</span></label><label className={imageUrl?'upload-zone has-image':'upload-zone'}>{imageUrl?<img src={imageUrl} alt="Your selected portrait"/>:<><Upload/><span>CHOOSE A PHOTO</span><small>JPG, PNG or WebP · Up to 5 MB</small></>}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>void handleFile(e.target.files?.[0])} disabled={submitted}/></label>{error&&<p className="form-error" role="alert">{error}</p>}{submitted&&<div className="success-state" role="status">Your profile is published. <Link to="/graduates">View it in the graduate gallery</Link>.</div>}<button className="button primary generate" onClick={submitProfile} disabled={submitting||submitted||!isSupabaseConfigured}>{submitting?'PUBLISHING…':submitted?'PROFILE PUBLISHED':'SHARE MY PROFILE'} <ArrowRight size={17}/></button></div><div className="studio-preview"><PortraitDisplay imageUrl={imageUrl} showControl/>{imageUrl&&<div className="generated-info"><p>CLASS OF 2026</p><h2>{fullName||'Your name'}</h2><span>{programme||'Your programme'}</span>{message&&<blockquote>“{message}”</blockquote>}</div>}{submitted&&<div className="submission-notice" role="status">Thanks for sharing, {fullName.split(' ')[0] || 'friend'}! Your profile is now published in the graduate gallery.</div>}</div></div>
 }
 
 function GraduatePhoto({ graduate }: { graduate: Graduate }) {
@@ -227,10 +277,10 @@ function GraduatePhoto({ graduate }: { graduate: Graduate }) {
 
 function Gallery() {
   const [search,setSearch]=useState(''), [programme,setProgramme]=useState('ALL')
-  const { graduates, isLoading } = useGraduateData()
-  const programmes=['ALL',...Array.from(new Set(graduates.map(g=>g.programme)))]
+  const { graduates, isLoading, loadError } = useGraduateData()
+  const programmes=['ALL',...new Set([...catalogueProgrammes,...graduates.map(g=>g.programme)])]
   const filtered=graduates.filter(g=>g.full_name.toLowerCase().includes(search.toLowerCase())&&(programme==='ALL'||g.programme===programme))
-  return <section className="page-section galaxy-page"><header className="page-header"><p className="eyebrow">THE CLASS OF 2026</p><h1>Meet the <em>graduates</em></h1><p>Every face has a story. Take a moment to meet the people in this class.</p></header><div className="gallery-tools"><label><Search size={18}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search graduates"/></label><select value={programme} onChange={e=>setProgramme(e.target.value)}>{programmes.map(p=> <option key={p}>{p}</option>)}</select></div>{isLoading?<p className="loading-state" role="status">Loading graduate profiles…</p>:<><div className="graduate-grid">{filtered.map(g=><Link className={g.is_featured?'graduate-card featured':'graduate-card'} key={g.id} to={`/graduate/${g.slug}`}><div className="card-image"><GraduatePhoto graduate={g}/><span>VIEW PROFILE</span></div><div className="card-info"><p>{g.graduation_year} · {g.study_years}-YEAR PROGRAMME</p><h3>{g.full_name}</h3><span>{g.programme}</span><small>Entered in {g.entry_year}</small></div></Link>)}</div>{!filtered.length&&<p className="empty-state">No graduates match your search. Try another name or programme.</p>}</>}</section>
+  return <section className="page-section galaxy-page"><header className="page-header"><p className="eyebrow">THE CLASS OF 2026</p><h1>Meet the <em>graduates</em></h1><p>Every face has a story. Take a moment to meet the people in this class.</p></header><div className="gallery-tools"><label><Search size={18}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search graduates"/></label><select value={programme} onChange={e=>setProgramme(e.target.value)}>{programmes.map(p=> <option key={p}>{p}</option>)}</select></div>{isLoading?<p className="loading-state" role="status">Loading graduate profiles…</p>:<>{loadError&&<p className="form-error" role="alert">{loadError}</p>}<div className="graduate-grid">{filtered.map(g=><Link className={g.is_featured?'graduate-card featured':'graduate-card'} key={g.id} to={`/graduate/${g.slug}`}><div className="card-image"><GraduatePhoto graduate={g}/><span>VIEW PROFILE</span></div><div className="card-info"><p>{g.graduation_year} · {g.study_years}-YEAR PROGRAMME</p><h3>{g.full_name}</h3><span>{g.programme}</span><small>Entered in {g.entry_year}</small></div></Link>)}</div>{!filtered.length&&<p className="empty-state">No graduates match your search. Try another name or programme.</p>}</>}</section>
 }
 
 function Profile(){const {slug}=useParams();const {graduates,isLoading}=useGraduateData();if(isLoading)return <p className="loading-state" role="status">Loading graduate profile…</p>;const graduate=graduates.find(g=>g.slug===slug);if(!graduate)return <section className="page-section"><p className="empty-state">We couldn’t find that graduate profile.</p><Link className="button ghost" to="/graduates">MEET THE CLASS</Link></section>;const share=()=>navigator.clipboard?.writeText(window.location.href);return <section className="profile-page"><div className="profile-visual"><PortraitDisplay imageUrl={graduate.photo_url} name={graduate.full_name} showControl enableCameraView/></div><div className="profile-copy"><p className="eyebrow">A GRADUATE · CLASS OF 2026</p><h1>{graduate.full_name}</h1><h2>{graduate.programme}</h2><p className="programme-duration">{graduate.entry_year}–{graduate.graduation_year} · {graduate.study_years}-year programme</p><blockquote>“{graduate.personal_message}”</blockquote><div className="profile-actions"><button className="button primary" onClick={share}><Share2 size={17}/> COPY PROFILE LINK</button><Link className="button ghost" to="/graduates">BACK TO THE CLASS</Link></div></div></section>}
