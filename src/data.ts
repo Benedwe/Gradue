@@ -10,6 +10,10 @@ export type Graduate = {
   entry_year: number
   study_years: number
   is_featured: boolean
+  owner_id?: string | null
+  photo_storage_path?: string | null
+  social_handle?: string | null
+  approval_status?: string
 }
 
 export const graduates: Graduate[] = [

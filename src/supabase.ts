@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Session, SupabaseClient } from '@supabase/supabase-js'
 
 const url = import.meta.env.VITE_SUPABASE_URL?.trim()
 const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
@@ -35,6 +35,29 @@ export function getSupabaseClient(): Promise<SupabaseClient | null> {
   return supabaseClientPromise
 }
 
+export type UsernameAuthAction = 'sign_up' | 'sign_in' | 'password_reset'
+
+export type UsernameAuthResponse = {
+  ok?: boolean
+  verificationRequired?: boolean
+  session?: Pick<Session, 'access_token' | 'refresh_token'> | null
+}
+
+export async function authenticateUsername(
+  action: UsernameAuthAction,
+  values: { username: string; email?: string; password?: string },
+): Promise<UsernameAuthResponse> {
+  const supabase = await getSupabaseClient()
+  if (!supabase) throw new Error('Supabase is not configured.')
+
+  const { data, error } = await supabase.functions.invoke<UsernameAuthResponse>('username-auth', {
+    body: { action, ...values },
+  })
+  if (error) throw error
+  if (!data) throw new Error('The account service returned an empty response.')
+  return data
+}
+
 export async function uploadGraduationPhoto(
   photo: Blob,
   path: string,
@@ -43,7 +66,7 @@ export async function uploadGraduationPhoto(
   if (!url || !publishableKey || !isSupabaseConfigured) {
     throw new Error('Supabase is not configured.')
   }
-  if (!/^(graduates|memories|congratulations)\/[0-9a-f-]{36}\.webp$/.test(path)) {
+  if (!/^(graduates\/[0-9a-f-]{36}\/[0-9a-f-]{36}|memories\/[0-9a-f-]{36}|congratulations\/[0-9a-f-]{36})\.webp$/.test(path)) {
     throw new Error('Invalid graduation photo path.')
   }
 

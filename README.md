@@ -21,12 +21,27 @@ Vite embeds every `VITE_` variable in browser code. The Supabase publishable key
 ## Supabase setup
 
 1. Create a Supabase project.
-2. Run every SQL migration in `supabase/migrations/` in timestamp order in the SQL editor. The final migration adds registration numbers and seeds the 97 existing graduate profiles and 27 bundled class memories.
-3. Enable Supabase Authentication and create administrator users.
-4. Insert matching administrator records into `public.administrators` with their authenticated `auth.users.id` and role.
-5. Use the publishable key in the frontend and never place a secret or `service_role` key in frontend environment variables.
+2. Run every SQL migration in `supabase/migrations/` in timestamp order. The seed migration adds registration numbers and the existing class directory; the security migration adds authenticated ownership, consent, roles, reporting, audit logs, event settings, rate limits, and RLS.
+3. Enable Supabase email/password authentication and require email confirmation. Configure production SMTP so verification and password-recovery links reach the private recovery email used at signup.
+4. Deploy the username-authentication Edge Function from the repository root with `supabase functions deploy username-auth`. Set its `APP_ORIGIN` secret to the exact production site origin. Supabase supplies `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions; never add the service-role key to frontend environment variables.
+5. Bootstrap the first owner in the Supabase SQL editor using the Auth user's UUID and chosen username. This must be done out of band; there is deliberately no public owner-creation route:
 
-The migrations create graduate, memory, congratulations, and administrator tables; RLS policies; storage policies; indexes; and the `graduation-media` storage bucket. New public profiles, memories, and congratulations are published immediately. The seed migration can be re-run without duplicating the seeded profiles or bundled memory paths. Existing unrelated rows are preserved, and existing rows that are still pending are not automatically changed.
+   ```sql
+   insert into public.auth_usernames (user_id, username)
+   values ('AUTH_USER_UUID', 'ownername');
+
+   insert into public.user_roles (user_id, role)
+   values ('AUTH_USER_UUID', 'owner');
+   ```
+
+   Existing administrator accounts migrated from `public.administrators` keep their owner/moderator role, but also need a unique row in `public.auth_usernames` before they can use username sign-in. Graduate and moderator accounts created through the site are added automatically.
+6. Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the frontend. Both are public browser values; never configure a Supabase secret or `service_role` key in a `VITE_` variable.
+
+Every new graduate profile is published immediately after an authenticated account submits a valid photo, profile details, and explicit public-photo consent. Graduates can edit only their own profile and replace their own photo. Memories and congratulations also require a signed-in account; no graduate receives moderator access automatically. The owner manages moderator access and event settings, while moderators manage profiles, reports, memories, congratulations, and featured wall selections. Removed content is recoverable and moderation changes are audit-logged.
+
+The username-auth Edge Function rate-limits sign-up, sign-in, and password recovery by hashed request IP and username. Profile, report, memory, and congratulations submissions are also rate-limited per account in Postgres. Photo files are decoded and recompressed in the browser, and Supabase Storage restricts MIME types, size, paths, and ownership. A graduate cannot self-assign moderator or owner privileges; role records are private and role-management RPCs require an owner.
+
+The seed migration can be re-run without duplicating seeded profiles or bundled memory paths. Existing rows are preserved. Previously pending profiles are not automatically published: those records predate the explicit consent field, so obtain consent or have a moderator handle them before making them public.
 
 ## Production build
 
@@ -35,7 +50,7 @@ npm run build
 npm run preview
 ```
 
-The Vite app can be deployed directly to Vercel. Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in the Vercel project settings as environment variables. These values are public to site visitors; never configure a Supabase secret or `service_role` key for the client build.
+The Vite app can be deployed directly to Vercel. Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in the Vercel project settings as environment variables. These values are public to site visitors; never configure a Supabase secret or `service_role` key for the client build. Configure Supabase Auth's allowed redirect URLs for the exact deployed origin and `/create` recovery/verification callback.
 
 ## Add graduate names
 
