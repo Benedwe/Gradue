@@ -18,7 +18,8 @@ const fallbackMessages: CelebrationMessage[] = [
 
 export default function PortraitDisplay({ imageUrl, showControl = false, enableCameraView = false, name = 'Graduate' }: PortraitDisplayProps) {
   const [hologramEnabled, setHologramEnabled] = useState(true)
-  const [imageUnavailable, setImageUnavailable] = useState(false)
+  const [unavailableImageUrl, setUnavailableImageUrl] = useState<string>()
+  const imageUnavailable = Boolean(imageUrl && unavailableImageUrl === imageUrl)
   const [cameraEnabled, setCameraEnabled] = useState(false)
   const [cameraLoading, setCameraLoading] = useState(false)
   const [cameraError, setCameraError] = useState('')
@@ -176,7 +177,7 @@ export default function PortraitDisplay({ imageUrl, showControl = false, enableC
     <div className={`portrait-display${hologramEnabled ? ' is-holographic' : ''}${imageUnavailable ? ' has-no-photo' : ''}${cameraEnabled ? ' is-camera-view' : ''}`} role="group" aria-label={`Holographic portrait of ${name}`}>
       {enableCameraView && <video ref={videoRef} className="ar-camera-feed" autoPlay muted playsInline aria-label="Live camera background for the portrait"/>}
       {imageUrl && !imageUnavailable ? (
-        <img src={imageUrl} alt={`Portrait of ${name}`} onError={() => setImageUnavailable(true)} />
+        <img src={imageUrl} alt={`Portrait of ${name}`} onError={() => setUnavailableImageUrl(imageUrl)} />
       ) : (
         <div className="portrait-placeholder">
           {imageUnavailable && <span className="portrait-initials" aria-hidden="true">{name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('')}</span>}

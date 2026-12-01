@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Link, NavLink, Route, Routes, useParams } from 'react-router-dom'
 import { ArrowDown, ArrowRight, Menu, Search, Share2, Upload, X } from 'lucide-react'
 import PortraitDisplay from './PortraitDisplay'
 import type { Graduate } from './data'
-import { getSupabaseClient, isSupabaseConfigured } from './supabase'
+import { getSupabaseClient, isSupabaseConfigured, uploadGraduationPhoto } from './supabase'
 import './styles.css'
 
-const navItems = [['Home','/'],['Graduate profile','/create'],['Graduates','/graduates'],['Memories','/memories'],['Congratulations','/congratulations'],['About','/about']] as const
-const graduationTarget = Date.UTC(2026, 11, 10, 21, 0, 0)
+const navItems = [['Home','/'],['Create profile','/create'],['Graduates universe','/graduates'],['Class memories','/memories'],['Congratulations','/congratulations'],['About','/about']] as const
+const graduationTarget = Date.parse('2026-12-10T21:00:00.000Z') // Midnight on 11 December in Africa/Dar_es_Salaam.
 const memoryPhotos = Array.from({ length: 27 }, (_, index) => `/memories/memory-${String(index + 1).padStart(2, '0')}.webp`)
 const congratulationsPhotoPathPattern = /^congratulations\/[0-9a-f-]{36}\.webp$/
 const programmeGroups = [
@@ -159,22 +159,23 @@ function Countdown() {
     const timer = setInterval(updateRemaining, 1000)
     return () => clearInterval(timer)
   }, [])
-  if (remaining <= 0) return <div className="countdown complete">THE FUTURE STARTS NOW</div>
+  if (remaining <= 0) return <div className="countdown complete" role="timer" aria-label="The graduation ceremony is underway">THE FUTURE STARTS NOW</div>
   const seconds = Math.floor(remaining / 1000)
   const values = [Math.floor(seconds / 86400), Math.floor(seconds % 86400 / 3600), Math.floor(seconds % 3600 / 60), seconds % 60]
-  return <div className="countdown">{values.map((value, i) => <div className="count-unit" key={i}><strong>{String(value).padStart(2,'0')}</strong><span>{['DAYS','HOURS','MINUTES','SECONDS'][i]}</span></div>)}</div>
+  return <div className="countdown" role="timer" aria-label={`Countdown to 11 December 2026 in Africa/Dar_es_Salaam: ${values[0]} days, ${values[1]} hours, ${values[2]} minutes and ${values[3]} seconds`}>{values.map((value, i) => <div className="count-unit" key={i}><strong>{String(value).padStart(2,'0')}</strong><span>{['DAYS','HOURS','MINUTES','SECONDS'][i]}</span></div>)}</div>
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
-  return <div className="app-shell"><header className="topbar"><Link className="brand" to="/" aria-label="Beyond the Stars, St. Joseph University in Tanzania"><img className="brand-badge" src="/sjuit-badge.webp" alt="St. Joseph University in Tanzania official badge"/><span>BEYOND<br/><b>THE STARS</b></span></Link><nav className={open ? 'nav open' : 'nav'}>{navItems.map(([label,path]) => <NavLink key={path} to={path} onClick={() => setOpen(false)}>{label}</NavLink>)}</nav><button className="menu-button" onClick={() => setOpen(!open)} aria-label="Toggle navigation">{open ? <X/> : <Menu/>}</button></header><main>{children}</main></div>
+  return <div className="app-shell"><a className="skip-link" href="#main-content">Skip to content</a><header className="topbar"><Link className="brand" to="/" aria-label="SJUIT: Into the Future — Beyond the Stars"><img className="brand-badge" src="/sjuit-badge.webp" alt="St. Joseph University in Tanzania official badge"/><span><b>SJUIT: INTO THE FUTURE</b><small>BEYOND THE STARS</small></span></Link><nav id="primary-navigation" className={open ? 'nav open' : 'nav'} aria-label="Primary navigation">{navItems.map(([label,path]) => <NavLink key={path} to={path} onClick={() => setOpen(false)}>{label}</NavLink>)}</nav><button type="button" className="menu-button" onClick={() => setOpen(!open)} aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={open} aria-controls="primary-navigation">{open ? <X aria-hidden="true"/> : <Menu aria-hidden="true"/>}</button></header><main id="main-content">{children}</main></div>
 }
 
 function Home() {
-  return <section className="hero-section"><div className="hero-visual"><img className="hero-class-photo" src="/memories/memory-01.webp" alt="St. Joseph University Class of 2026 graduates together" width="1200" height="900" fetchPriority="high"/></div><div className="hero-grid"/><div className="hero-copy"><p className="eyebrow hero-enter hero-enter-one">ST. JOSEPH UNIVERSITY IN TANZANIA · 19TH GRADUATION</p><h1 className="hero-enter hero-enter-two">A DAY TO<br/><em>REMEMBER</em></h1><p className="tagline hero-enter hero-enter-three">Years of hard work, friendships and big dreams.<br/>Here’s to everything still ahead.</p><Countdown/><div className="hero-actions hero-enter hero-enter-four"><Link className="button primary" to="/create">ADD YOUR PROFILE <ArrowRight size={17}/></Link><Link className="button ghost" to="/graduates">MEET THE CLASS <ArrowDown size={17}/></Link></div><p className="event-date"><span>11</span> DECEMBER 2026</p></div></section>
+  return <><section className="hero-section" aria-labelledby="home-title"><div className="hero-visual"><img className="hero-class-photo" src="/memories/memory-01.webp" alt="St. Joseph University Class of 2026 graduates together" width="1200" height="900" fetchPriority="high" decoding="async"/></div><div className="hero-grid" aria-hidden="true"/><div className="hero-copy"><p className="eyebrow hero-enter hero-enter-one">SJUIT: INTO THE FUTURE · 19TH GRADUATION CEREMONY</p><h1 id="home-title" className="hero-enter hero-enter-two">BEYOND THE<br/><em>STARS</em></h1><p className="tagline hero-enter hero-enter-three">Years of hard work, friendships and big dreams.<br/>Here’s to everything still ahead.</p><Countdown/><div className="hero-actions hero-enter hero-enter-four"><Link className="button primary" to="/create">CREATE YOUR PROFILE <ArrowRight size={17}/></Link><Link className="button ghost" to="/graduates">MEET THE CLASS <ArrowDown size={17}/></Link></div><p className="event-date"><span>11</span> DECEMBER 2026</p></div></section><section className="hologram-invitation" aria-labelledby="hologram-invitation-title"><div><p className="eyebrow">YOUR GRADUATION · YOUR STORY</p><h2 id="hologram-invitation-title">YOUR MOMENT.<br/>YOUR LEGACY.<br/><em>YOUR UNIVERSE.</em></h2><p>Upload your portrait and experience your achievement as a holographic projection in the SJUIT universe.</p><Link className="button primary" to="/create">CREATE YOUR HOLOGRAM <ArrowRight size={17}/></Link></div><div className="hologram-invitation-visual" aria-hidden="true"><div className="hologram-invitation-ring"/><img src="/sjuit-badge.webp" alt="" width="160" height="160" loading="lazy" decoding="async"/></div></section></>
 }
 
 function Studio() {
+  const photoInputRef = useRef<HTMLInputElement>(null)
   const [fullName, setFullName] = useState('')
   const [programme, setProgramme] = useState('')
   const [message, setMessage] = useState('')
@@ -184,6 +185,8 @@ function Studio() {
   const [error, setError] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [photoProgress, setPhotoProgress] = useState(0)
+  const [profileSlug, setProfileSlug] = useState('')
 
   useEffect(() => () => { if (imageUrl) URL.revokeObjectURL(imageUrl) }, [imageUrl])
 
@@ -194,9 +197,23 @@ function Studio() {
       const compressedPhoto = await compressPhoto(file)
       setPhotoBlob(compressedPhoto)
       setImageUrl(URL.createObjectURL(compressedPhoto))
+      setPhotoProgress(0)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'We couldn’t process that photo.')
     }
+  }
+
+  const removePhoto = () => {
+    setPhotoBlob(undefined)
+    setImageUrl(undefined)
+    setPhotoProgress(0)
+    setError('')
+    if (photoInputRef.current) photoInputRef.current.value = ''
+  }
+
+  const selectPhoto = (file?: File) => {
+    if (photoInputRef.current) photoInputRef.current.value = ''
+    void handleFile(file)
   }
 
   const submitProfile = async () => {
@@ -222,41 +239,87 @@ function Studio() {
       if (!supabase) throw new Error('Supabase is not configured.')
 
       const photoPath = `graduates/${crypto.randomUUID()}.webp`
-      const { error: uploadError } = await supabase.storage
-        .from('graduation-media')
-        .upload(photoPath, photoBlob, {
-          cacheControl: '3600',
-          contentType: 'image/webp',
-          upsert: false,
-        })
-      if (uploadError) throw uploadError
-
-      const photoPublicUrl = supabase.storage.from('graduation-media').getPublicUrl(photoPath).data.publicUrl
+      const photoPublicUrl = await uploadGraduationPhoto(photoBlob, photoPath, setPhotoProgress)
+      const studyYears = programme.toLowerCase().includes('doctor of medicine')
+        ? 5
+        : programme.toLowerCase().includes('ordinary diploma')
+          ? 3
+          : programme.toLowerCase().includes('engineering') || programme.toLowerCase().includes('artificial intelligence')
+            ? 4
+            : 3
       const { error: insertError } = await supabase.from('graduates').insert({
         full_name: fullName.trim(),
         slug,
         programme: programme.trim(),
         graduation_year: 2026,
-        entry_year: 2023,
-        study_years: programme.toLowerCase().includes('doctor of medicine') ? 5 : 3,
+        entry_year: 2026 - studyYears,
+        study_years: studyYears,
         photo_url: photoPublicUrl,
         personal_message: message.trim(),
         social_handle: handle.trim() || null,
         approval_status: 'approved',
       })
       if (insertError) throw insertError
+      setProfileSlug(slug)
       setSubmitted(true)
     } catch (cause) {
       const errorCode = cause && typeof cause === 'object' && 'code' in cause ? cause.code : null
       setError(errorCode === '23505'
         ? 'That profile link is already in use. Try a different name.'
-        : 'We couldn’t save your profile. Please try again.')
+        : cause instanceof Error
+          ? cause.message
+          : 'We couldn’t save your profile. Please try again.')
     } finally {
       setSubmitting(false)
     }
   }
 
-  return <div className="studio-page"><div className="studio-form-panel"><Link className="back-link" to="/">← BACK HOME</Link><p className="eyebrow">THE CLASS OF 2026</p><h1>Share your<br/><em>milestone</em></h1><p className="studio-intro">Add a photo and a few words to your graduate profile. We’d love to celebrate you.</p><label>YOUR NAME *<input value={fullName} onChange={e=>setFullName(e.target.value)} maxLength={120} placeholder="Name you’d like us to use" disabled={submitted}/></label><label>DEGREE / PROGRAMME *<select value={programme} onChange={e=>setProgramme(e.target.value)} disabled={submitted}><option value="" disabled>Select your course</option>{programmeGroups.map(({ institution, programmes }) => <optgroup key={institution} label={institution}>{programmes.map((course) => <option key={course} value={course}>{course}</option>)}</optgroup>)}</select></label><div className="field-row"><label>GRADUATION YEAR<input value="2026" readOnly/></label><label>SOCIAL HANDLE<input value={handle} onChange={e=>setHandle(e.target.value)} maxLength={50} placeholder="Optional" disabled={submitted}/></label></div><label>A NOTE FOR YOUR CLASSMATES *<textarea value={message} onChange={e=>setMessage(e.target.value)} maxLength={180} placeholder="A favourite memory, a thank you, or what comes next…" disabled={submitted}/><span className="counter-text">{message.length}/180</span></label><label className={imageUrl?'upload-zone has-image':'upload-zone'}>{imageUrl?<img src={imageUrl} alt="Your selected portrait"/>:<><Upload/><span>CHOOSE A PHOTO</span><small>JPG, PNG or WebP · Up to 5 MB</small></>}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>void handleFile(e.target.files?.[0])} disabled={submitted}/></label>{error&&<p className="form-error" role="alert">{error}</p>}{submitted&&<div className="success-state" role="status">Your profile is published. <Link to="/graduates">View it in the graduate gallery</Link>.</div>}<button className="button primary generate" onClick={submitProfile} disabled={submitting||submitted||!isSupabaseConfigured}>{submitting?'PUBLISHING…':submitted?'PROFILE PUBLISHED':'SHARE MY PROFILE'} <ArrowRight size={17}/></button></div><div className="studio-preview"><PortraitDisplay imageUrl={imageUrl} showControl/>{imageUrl&&<div className="generated-info"><p>CLASS OF 2026</p><h2>{fullName||'Your name'}</h2><span>{programme||'Your programme'}</span>{message&&<blockquote>“{message}”</blockquote>}</div>}{submitted&&<div className="submission-notice" role="status">Thanks for sharing, {fullName.split(' ')[0] || 'friend'}! Your profile is now published in the graduate gallery.</div>}</div></div>
+  return <div className="studio-page">
+    <div className="studio-form-panel">
+      <Link className="back-link" to="/">← BACK HOME</Link>
+      <p className="eyebrow">THE CLASS OF 2026</p>
+      <h1>Share your<br/><em>milestone</em></h1>
+      <p className="studio-intro">Add a photo and a few words to your graduate profile. We’d love to celebrate you.</p>
+      <label htmlFor="graduate-name">YOUR NAME *</label>
+      <input id="graduate-name" value={fullName} onChange={(event) => setFullName(event.target.value)} maxLength={120} placeholder="Name you’d like us to use" disabled={submitted}/>
+      <label htmlFor="graduate-programme">DEGREE / PROGRAMME *</label>
+      <select id="graduate-programme" value={programme} onChange={(event) => setProgramme(event.target.value)} disabled={submitted}>
+        <option value="" disabled>Select your course</option>
+        {programmeGroups.map(({ institution, programmes }) => <optgroup key={institution} label={institution}>{programmes.map((course) => <option key={course} value={course}>{course}</option>)}</optgroup>)}
+      </select>
+      <div className="field-row">
+        <label htmlFor="graduation-year">GRADUATION YEAR<input id="graduation-year" value="2026" readOnly/></label>
+        <label htmlFor="social-handle">SOCIAL HANDLE<input id="social-handle" value={handle} onChange={(event) => setHandle(event.target.value)} maxLength={50} placeholder="Optional" disabled={submitted}/></label>
+      </div>
+      <label htmlFor="graduate-message">A NOTE FOR YOUR CLASSMATES *</label>
+      <div className="graduate-message-field">
+        <textarea id="graduate-message" value={message} onChange={(event) => setMessage(event.target.value)} maxLength={180} placeholder="A favourite memory, a thank you, or what comes next…" disabled={submitted}/>
+        <span className="counter-text">{message.length}/180</span>
+      </div>
+      <div
+        className={`upload-zone${imageUrl ? ' has-image' : ''}`}
+        onDragOver={(event) => event.preventDefault()}
+        onDrop={(event) => {
+          event.preventDefault()
+          selectPhoto(event.dataTransfer.files[0])
+        }}
+      >
+        {imageUrl ? <img src={imageUrl} alt="Preview of your selected portrait"/> : <><Upload aria-hidden="true"/><span>DROP A PHOTO HERE OR CHOOSE A FILE</span><small>JPG, PNG or WebP · Up to 5 MB</small></>}
+        <input ref={photoInputRef} className="photo-file-input" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => selectPhoto(event.currentTarget.files?.[0])} disabled={submitted} aria-label="Choose a portrait from your device"/>
+      </div>
+      {!submitted && <div className="photo-actions"><button type="button" className="button ghost" onClick={() => photoInputRef.current?.click()} disabled={submitted}>{imageUrl ? 'REPLACE PHOTO' : 'CHOOSE PHOTO'}</button>{imageUrl && <button type="button" className="button ghost" onClick={removePhoto}>REMOVE PHOTO</button>}</div>}
+      {submitting && <div className="upload-progress-wrap" role="status"><label htmlFor="graduate-upload-progress">Uploading portrait: {photoProgress}%</label><progress id="graduate-upload-progress" value={photoProgress} max="100"/></div>}
+      {!isSupabaseConfigured && <p className="form-error" role="status">Profile publishing is unavailable until the Supabase connection is configured. You can still preview your hologram.</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}
+      {submitted && <div className="success-state" role="status">Your profile is published. <Link to={`/graduate/${profileSlug}`}>View your graduate profile</Link>.</div>}
+      <button className="button primary generate" onClick={submitProfile} disabled={submitting || submitted || !isSupabaseConfigured}>{submitting ? 'PUBLISHING…' : submitted ? 'PROFILE PUBLISHED' : 'SHARE MY PROFILE'} <ArrowRight size={17}/></button>
+    </div>
+    <div className="studio-preview">
+      <PortraitDisplay imageUrl={imageUrl} name={fullName || 'Your graduate portrait'} showControl/>
+      {imageUrl && <div className="generated-info"><p>LOCAL HOLOGRAM PREVIEW · CLASS OF 2026</p><h2>{fullName || 'Your name'}</h2><span>{programme || 'Your programme'}</span>{message && <blockquote>“{message}”</blockquote>}</div>}
+      {submitted && <div className="submission-notice" role="status">Thanks for sharing, {fullName.split(' ')[0] || 'friend'}! Your profile is now published in the graduate gallery.</div>}
+    </div>
+  </div>
 }
 
 function GraduatePhoto({ graduate }: { graduate: Graduate }) {
@@ -591,7 +654,7 @@ function Congratulations() {
   </section>
 }
 
-function About(){return <section className="page-section about-page"><header className="page-header"><p className="eyebrow">SJUIT · 19TH GRADUATION CEREMONY</p><h1>A celebration<br/><em>of this class.</em></h1></header><div className="about-copy"><p>BEYOND THE STARS celebrates the hard work, friendships and achievements of the St. Joseph University in Tanzania Class of 2026.</p><p>On 11 December 2026, we’ll come together to mark how far we’ve come and to cheer each other on for what comes next.</p></div></section>}
+function About(){return <section className="page-section about-page"><header className="page-header"><p className="eyebrow">SJUIT: INTO THE FUTURE · 19TH GRADUATION CEREMONY</p><h1>A celebration<br/><em>of this class.</em></h1></header><div className="about-copy"><p>BEYOND THE STARS celebrates the hard work, friendships and achievements of the St. Joseph University in Tanzania Class of 2026.</p><p>On 11 December 2026, we’ll come together to mark how far we’ve come and to cheer each other on for what comes next.</p></div></section>}
 
 function Admin(){return <section className="page-section admin-page"><header className="page-header"><p className="eyebrow">SITE ADMINISTRATION</p><h1>Submission <em>overview</em></h1></header><p className="empty-state" role="status">Administrator controls are not available on this public page. Manage database access and administrator accounts from the Supabase dashboard.</p></section>}
 
