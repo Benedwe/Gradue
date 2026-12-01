@@ -21,12 +21,12 @@ Vite embeds every `VITE_` variable in browser code. The Supabase publishable key
 ## Supabase setup
 
 1. Create a Supabase project.
-2. Run the SQL migrations in `supabase/migrations/` in timestamp order in the SQL editor. This includes the original schema migration and the later photo, permissions, and immediate-publication migrations.
+2. Run every SQL migration in `supabase/migrations/` in timestamp order in the SQL editor. The final migration adds registration numbers and seeds the 97 existing graduate profiles and 27 bundled class memories.
 3. Enable Supabase Authentication and create administrator users.
 4. Insert matching administrator records into `public.administrators` with their authenticated `auth.users.id` and role.
 5. Use the publishable key in the frontend and never place a secret or `service_role` key in frontend environment variables.
 
-The migrations create graduate, memory, congratulations, and administrator tables; RLS policies; storage policies; indexes; and the `graduation-media` storage bucket. New public profiles, memories, and congratulations are published immediately. Existing rows that are still pending are not automatically changed.
+The migrations create graduate, memory, congratulations, and administrator tables; RLS policies; storage policies; indexes; and the `graduation-media` storage bucket. New public profiles, memories, and congratulations are published immediately. The seed migration can be re-run without duplicating the seeded profiles or bundled memory paths. Existing unrelated rows are preserved, and existing rows that are still pending are not automatically changed.
 
 ## Production build
 
@@ -39,7 +39,7 @@ The Vite app can be deployed directly to Vercel. Configure `VITE_SUPABASE_URL` a
 
 ## Add graduate names
 
-The shared Drive portraits are stored in `public/graduates/` and seeded in `src/data.ts`. The exact student identities were not included in the folder filenames, so names remain intentionally unassigned.
+The shared Drive portraits are stored in `public/graduates/` and the class directory is maintained in `src/data.ts` and seeded into Supabase by the final SQL migration.
 
 Replace `full_name`, `slug`, and `personal_message` for each matching `registration_number` in `src/data.ts`. Example:
 
@@ -57,7 +57,7 @@ The site includes:
 - Graduate gallery and individual profile pages
 - Memories timeline
 - Public congratulations and memories interfaces
-- Supabase-ready graduate submissions and administration
+- Supabase-backed graduate profiles, class memories, congratulations, and photo uploads
 
 User-submitted names, messages, captions, and photos are public as soon as they are submitted. The app validates and compresses images and limits uploads to 5 MB; keep RLS and the restricted Storage path policy enabled.
 
