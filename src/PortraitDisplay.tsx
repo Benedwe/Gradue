@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { PortraitRenderer } from './portraitRenderer'
 import { getSupabaseClient, isSupabaseConfigured } from './supabase'
 
 type PortraitDisplayProps = {
@@ -20,6 +21,9 @@ export default function PortraitDisplay({ imageUrl, showControl = false, enableC
   const [hologramEnabled, setHologramEnabled] = useState(true)
   const [unavailableImageUrl, setUnavailableImageUrl] = useState<string>()
   const imageUnavailable = Boolean(imageUrl && unavailableImageUrl === imageUrl)
+  const [renderedImageUrl, setRenderedImageUrl] = useState<string>()
+  const [rendererError, setRendererError] = useState<{ imageUrl: string; message: string }>()
+  const rendererReady = Boolean(imageUrl && renderedImageUrl === imageUrl && !imageUnavailable)
   const [cameraEnabled, setCameraEnabled] = useState(false)
   const [cameraLoading, setCameraLoading] = useState(false)
   const [cameraError, setCameraError] = useState('')
@@ -27,9 +31,47 @@ export default function PortraitDisplay({ imageUrl, showControl = false, enableC
   const [messages, setMessages] = useState(fallbackMessages)
   const [messageIndex, setMessageIndex] = useState(0)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const portraitContainerRef = useRef<HTMLDivElement>(null)
+  const portraitCanvasRef = useRef<HTMLCanvasElement>(null)
+  const portraitRendererRef = useRef<PortraitRenderer | null>(null)
+  const hologramEnabledRef = useRef(hologramEnabled)
   const cameraStreamRef = useRef<MediaStream | null>(null)
   const isMountedRef = useRef(true)
   const currentMessage = messages[messageIndex % messages.length]
+
+  useEffect(() => {
+    const container = portraitContainerRef.current
+    const canvas = portraitCanvasRef.current
+    if (!container || !canvas || !imageUrl || imageUnavailable) {
+      return
+    }
+
+    let cancelled = false
+    let activeRenderer: PortraitRenderer | undefined
+    void import('./portraitRenderer').then(({ createPortraitRenderer }) => {
+      if (cancelled) return
+      activeRenderer = createPortraitRenderer(container, canvas, imageUrl, (ready, message) => {
+        if (cancelled) return
+        setRenderedImageUrl(ready ? imageUrl : undefined)
+        setRendererError(message ? { imageUrl, message } : undefined)
+      })
+      portraitRendererRef.current = activeRenderer
+      activeRenderer.setHologram(hologramEnabledRef.current)
+    }).catch(() => {
+      if (!cancelled) setRendererError({ imageUrl, message: 'The hologram renderer could not be loaded. Your photo preview is still available.' })
+    })
+
+    return () => {
+      cancelled = true
+      activeRenderer?.dispose()
+      if (portraitRendererRef.current === activeRenderer) portraitRendererRef.current = null
+    }
+  }, [imageUnavailable, imageUrl])
+
+  useEffect(() => {
+    hologramEnabledRef.current = hologramEnabled
+    portraitRendererRef.current?.setHologram(hologramEnabled)
+  }, [hologramEnabled])
 
   const stopCamera = () => {
     const activeStream = cameraStreamRef.current
@@ -174,17 +216,19 @@ export default function PortraitDisplay({ imageUrl, showControl = false, enableC
   }
 
   return (
-    <div className={`portrait-display${hologramEnabled ? ' is-holographic' : ''}${imageUnavailable ? ' has-no-photo' : ''}${cameraEnabled ? ' is-camera-view' : ''}`} role="group" aria-label={`Holographic portrait of ${name}`}>
+    <div ref={portraitContainerRef} className={`portrait-display${hologramEnabled ? ' is-holographic' : ''}${imageUnavailable ? ' has-no-photo' : ''}${rendererReady ? ' has-webgl' : ''}${cameraEnabled ? ' is-camera-view' : ''}`} role="group" aria-label={`Holographic portrait of ${name}`}>
       {enableCameraView && <video ref={videoRef} className="ar-camera-feed" autoPlay muted playsInline aria-label="Live camera background for the portrait"/>}
       {imageUrl && !imageUnavailable ? (
-        <img src={imageUrl} alt={`Portrait of ${name}`} onError={() => setUnavailableImageUrl(imageUrl)} />
+        <img className="portrait-source" src={imageUrl} alt={`Portrait of ${name}`} onError={() => setUnavailableImageUrl(imageUrl)} />
       ) : (
         <div className="portrait-placeholder">
           {imageUnavailable && <span className="portrait-initials" aria-hidden="true">{name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('')}</span>}
           <span>{imageUnavailable ? 'Photo coming soon' : 'Class of 2026'}</span>
         </div>
       )}
+      {imageUrl && !imageUnavailable && <canvas ref={portraitCanvasRef} className={`portrait-webgl${rendererReady ? ' is-ready' : ''}`} aria-hidden="true"/>}
       <div className="hologram-overlay" aria-hidden="true" />
+      {rendererError && rendererError.imageUrl === imageUrl && <p className="renderer-fallback-note" role="status">{rendererError.message}</p>}
       {hologramEnabled && (
         <div className="hologram-message" key={`${messageIndex}-${currentMessage.message}`} aria-live="off">
           <p>{currentMessage.message}</p>

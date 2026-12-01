@@ -64,6 +64,10 @@ hologram-loading{display:block;width:100%;height:100%}.hologram-fallback{positio
 @keyframes hologram-breathe{0%,100%{opacity:.58;transform:scale(.995)}50%{opacity:.95;transform:scale(1.008)}}
 @media(prefers-reduced-motion:reduce){.is-holographic .hologram-overlay,.portrait-display.is-holographic:before{animation:none}.portrait-display img{transition:none}}
 @media(max-width:760px){.hologram-toggle{right:12px;top:78px}.portrait-display.is-holographic img{transform:none}.submission-notice{top:12px;left:12px;right:120px}}
+.portrait-display.has-webgl .portrait-source{opacity:0}
+.portrait-webgl{position:absolute;z-index:2;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .2s ease}
+.portrait-webgl.is-ready{opacity:1}
+.renderer-fallback-note{position:absolute;z-index:7;left:16px;right:16px;top:16px;margin:0;padding:10px 12px;border:1px solid rgba(210,169,128,.35);border-radius:5px;background:rgba(17,18,20,.88);color:#e0d4c6;font-size:11px;line-height:1.45}
 .card-image{background:#191a1c;display:grid;place-items:center}
 .card-image:after{background:linear-gradient(180deg,transparent 74%,rgba(12,12,13,.46));pointer-events:none}
 .card-image img{position:relative;z-index:0;width:100%;height:100%;object-fit:contain;object-position:center;background:#191a1c;filter:none}
