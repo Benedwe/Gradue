@@ -21,9 +21,18 @@ Vite embeds every `VITE_` variable in browser code. The Supabase publishable key
 ## Supabase setup
 
 1. Create a Supabase project.
-2. Run every SQL migration in `supabase/migrations/` in timestamp order. The seed migration adds registration numbers and the existing class directory; the security migration adds authenticated ownership, consent, roles, reporting, audit logs, event settings, rate limits, and RLS.
+2. Run every SQL migration in `supabase/migrations/` in timestamp order. The seed migration adds registration numbers and the existing class directory; the security migration adds authenticated ownership, consent, roles, reporting, audit logs, event settings, rate limits, and RLS. The final migration creates or repairs the public `graduation-media` photo bucket.
 3. Enable Supabase email/password authentication and require email confirmation. Configure production SMTP so verification and password-recovery links reach the private recovery email used at signup.
-4. Deploy the username-authentication Edge Function from the repository root with `supabase functions deploy username-auth`. Set its `APP_ORIGIN` secret to the exact production site origin. Supabase supplies `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions; never add the service-role key to frontend environment variables.
+4. Link the Supabase CLI to the same project used by the frontend, then deploy the username sign-in service from the repository root:
+
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref YOUR_PROJECT_REF
+   npx supabase functions deploy username-auth
+   npx supabase secrets set APP_ORIGIN=https://your-production-site.example
+   ```
+
+   Set `APP_ORIGIN` to the exact production site origin. Supabase supplies `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions; never add the service-role key to frontend environment variables.
 5. Bootstrap the first owner in the Supabase SQL editor using the Auth user's UUID and chosen username. This must be done out of band; there is deliberately no public owner-creation route:
 
    ```sql
@@ -35,7 +44,7 @@ Vite embeds every `VITE_` variable in browser code. The Supabase publishable key
    ```
 
    Existing administrator accounts migrated from `public.administrators` keep their owner/moderator role, but also need a unique row in `public.auth_usernames` before they can use username sign-in. Graduate and moderator accounts created through the site are added automatically.
-6. Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the frontend. Both are public browser values; never configure a Supabase secret or `service_role` key in a `VITE_` variable.
+6. Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in the frontend host's build settings (for example, Vercel Project Settings → Environment Variables), then trigger a fresh deployment. Vite reads these values when it builds the site; setting them only in a local `.env.local` file does not configure the hosted site. Both are public browser values; never configure a Supabase secret or `service_role` key in a `VITE_` variable.
 
 Every new graduate profile is published immediately after an authenticated account submits a valid photo, profile details, and explicit public-photo consent. Graduates can edit only their own profile and replace their own photo. Memories and congratulations also require a signed-in account; no graduate receives moderator access automatically. The owner manages moderator access and event settings, while moderators manage profiles, reports, memories, congratulations, and featured wall selections. Removed content is recoverable and moderation changes are audit-logged.
 

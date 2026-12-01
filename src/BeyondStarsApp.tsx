@@ -659,7 +659,7 @@ function Studio() {
         I consent to my photograph and graduate profile being displayed publicly on the SJUIT graduation site. *
       </label>
       {submitting && <div className="upload-progress-wrap" role="status"><label htmlFor="graduate-upload-progress">Adding your photo: {photoProgress}%</label><progress id="graduate-upload-progress" value={photoProgress} max="100"/></div>}
-      {!isSupabaseConfigured && <p className="form-error" role="status">Sharing a profile is unavailable right now. You can still preview your hologram.</p>}
+      {!isSupabaseConfigured && <p className="form-error" role="status">This site is not ready to receive profiles yet. Please contact the site team.</p>}
       {error && <p className="form-error" role="alert">{error}</p>}
       {submitted && <div className="success-state" role="status">Your profile is now visible. <Link to={`/graduate/${profileSlug}`}>View your graduate profile</Link>.</div>}
       <button className="button primary generate" onClick={submitProfile} disabled={submitting || submitted || !isSupabaseConfigured || !accountUserId || Boolean(ownedProfileSlug)}>{submitting ? 'PUBLISHING…' : submitted ? 'PROFILE PUBLISHED' : 'SHARE MY PROFILE'} <ArrowRight size={17}/></button>
