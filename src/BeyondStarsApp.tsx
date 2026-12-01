@@ -313,7 +313,7 @@ function Home() {
   const { settings } = useEventSettings()
   const eventDate = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Africa/Dar_es_Salaam' }).formatToParts(Date.parse(settings.ceremony_at))
   const eventDateParts = Object.fromEntries(eventDate.map(({ type, value }) => [type, value]))
-  return <><section className="hero-section" aria-labelledby="home-title"><div className="hero-visual"><img className="hero-class-photo" src="/memories/memory-01.webp" alt="St. Joseph University Class of 2026 graduates together" width="1200" height="900" fetchPriority="high" decoding="async"/></div><div className="hero-grid" aria-hidden="true"/><div className="hero-copy"><p className="eyebrow hero-enter hero-enter-one">SJUIT: INTO THE FUTURE · 19TH GRADUATION CEREMONY</p><h1 id="home-title" className="hero-enter hero-enter-two">BEYOND THE<br/><em>STARS</em></h1><p className="tagline hero-enter hero-enter-three">Years of hard work, friendships and big dreams.<br/>Here’s to everything still ahead.</p><Countdown/><div className="hero-actions hero-enter hero-enter-four"><Link className="button primary" to="/create">CREATE YOUR PROFILE <ArrowRight size={17}/></Link><Link className="button ghost" to="/graduates">MEET THE CLASS <ArrowDown size={17}/></Link></div><p className="event-date"><time dateTime={settings.ceremony_at}><span>{eventDateParts.day}</span> {eventDateParts.month?.toUpperCase()} {eventDateParts.year}</time></p></div></section><section className="hologram-invitation" aria-labelledby="hologram-invitation-title"><div><p className="eyebrow">YOUR GRADUATION · YOUR STORY</p><h2 id="hologram-invitation-title">YOUR MOMENT.<br/>YOUR LEGACY.<br/><em>YOUR UNIVERSE.</em></h2><p>Upload your portrait and experience your achievement as a holographic projection in the SJUIT universe.</p><Link className="button primary" to="/create">CREATE YOUR HOLOGRAM <ArrowRight size={17}/></Link></div><div className="hologram-invitation-visual" aria-hidden="true"><div className="hologram-invitation-ring"/><img src="/sjuit-badge.webp" alt="" width="160" height="160" loading="lazy" decoding="async"/></div></section></>
+  return <><section className="hero-section" aria-labelledby="home-title"><div className="hero-visual"><img className="hero-class-photo" src="/memories/memory-01.webp" alt="St. Joseph University Class of 2026 graduates together" width="1200" height="900" fetchPriority="high" decoding="async"/></div><div className="hero-grid" aria-hidden="true"/><div className="hero-copy"><p className="eyebrow hero-enter hero-enter-one">SJUIT: INTO THE FUTURE · 19TH GRADUATION CEREMONY</p><h1 id="home-title" className="hero-enter hero-enter-two">BEYOND THE<br/><em>STARS</em></h1><p className="tagline hero-enter hero-enter-three">Years of hard work, friendships and big dreams.<br/>Here’s to everything still ahead.</p><Countdown/><div className="hero-actions hero-enter hero-enter-four"><Link className="button primary" to="/create">CREATE YOUR PROFILE <ArrowRight size={17}/></Link><Link className="button ghost" to="/graduates">MEET THE CLASS <ArrowDown size={17}/></Link></div><p className="event-date"><time dateTime={settings.ceremony_at}><span>{eventDateParts.day}</span> {eventDateParts.month?.toUpperCase()} {eventDateParts.year}</time></p></div></section><section className="hologram-invitation" aria-labelledby="hologram-invitation-title"><div><p className="eyebrow">YOUR GRADUATION · YOUR STORY</p><h2 id="hologram-invitation-title">YOUR MOMENT.<br/>YOUR LEGACY.<br/><em>YOUR UNIVERSE.</em></h2>  <p>Add your photo and see it shine as a hologram in the SJUIT universe.</p><Link className="button primary" to="/create">CREATE YOUR HOLOGRAM <ArrowRight size={17}/></Link></div><div className="hologram-invitation-visual" aria-hidden="true"><div className="hologram-invitation-ring"/><img src="/sjuit-badge.webp" alt="" width="160" height="160" loading="lazy" decoding="async"/></div></section></>
 }
 
 function Studio() {
@@ -515,7 +515,7 @@ function Studio() {
       return
     }
     if (!isSupabaseConfigured) {
-      setError('Profile submissions are temporarily unavailable. Please try again later.')
+      setError('You can’t create a profile right now. Please try again later.')
       return
     }
     if (!accountUserId) {
@@ -606,10 +606,10 @@ function Studio() {
         <button type="button" className="button ghost" onClick={() => void signOut()}>SIGN OUT</button>
       </div> : <form className="graduate-account-form" onSubmit={submitAccount}>
         <p className="eyebrow">{accountMode === 'sign_up' ? 'CREATE YOUR ACCOUNT' : 'GRADUATE SIGN IN'}</p>
-        <label htmlFor="account-username">USERNAME *</label>
+        <label htmlFor="account-username">USER NAME *</label>
         <input id="account-username" value={accountUsername} onChange={(event) => setAccountUsername(event.target.value)} minLength={3} maxLength={30} pattern="[a-zA-Z0-9][a-zA-Z0-9._-]{2,29}" autoComplete="username" required/>
         {accountMode === 'sign_up' && <>
-          <label htmlFor="account-recovery-email">PRIVATE RECOVERY EMAIL *</label>
+          <label htmlFor="account-recovery-email">PRIVATE EMAIL FOR ACCOUNT RECOVERY *</label>
           <input id="account-recovery-email" type="email" value={recoveryEmail} onChange={(event) => setRecoveryEmail(event.target.value)} maxLength={254} autoComplete="email" required/>
         </>}
         <label htmlFor="account-password">PASSWORD *</label>
@@ -635,7 +635,7 @@ function Studio() {
       </select>
       <div className="field-row">
         <label htmlFor="graduation-year">GRADUATION YEAR<input id="graduation-year" value="2026" readOnly/></label>
-        <label htmlFor="social-handle">SOCIAL HANDLE<input id="social-handle" value={handle} onChange={(event) => setHandle(event.target.value)} maxLength={50} placeholder="Optional" disabled={submitted || !accountUserId || Boolean(ownedProfileSlug)}/></label>
+        <label htmlFor="social-handle">SOCIAL MEDIA NAME<input id="social-handle" value={handle} onChange={(event) => setHandle(event.target.value)} maxLength={50} placeholder="Optional" disabled={submitted || !accountUserId || Boolean(ownedProfileSlug)}/></label>
       </div>
       <label htmlFor="graduate-message">A NOTE FOR YOUR CLASSMATES *</label>
       <div className="graduate-message-field">
@@ -650,7 +650,7 @@ function Studio() {
           selectPhoto(event.dataTransfer.files[0])
         }}
       >
-        {imageUrl ? <img src={imageUrl} alt="Preview of your selected portrait"/> : <><Upload aria-hidden="true"/><span>DROP A PHOTO HERE OR CHOOSE A FILE</span><small>JPG, PNG or WebP · Up to 5 MB</small></>}
+        {imageUrl ? <img src={imageUrl} alt="Preview of your selected portrait"/> : <><Upload aria-hidden="true"/><span>ADD A PHOTO OR CHOOSE A FILE</span><small>JPG, PNG or WebP · Up to 5 MB</small></>}
         <input ref={photoInputRef} className="photo-file-input" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => selectPhoto(event.currentTarget.files?.[0])} disabled={submitted || !accountUserId || Boolean(ownedProfileSlug)} aria-label="Choose a portrait from your device"/>
       </div>
       {!submitted && <div className="photo-actions"><button type="button" className="button ghost" onClick={() => photoInputRef.current?.click()} disabled={submitted || !accountUserId || Boolean(ownedProfileSlug)}>{imageUrl ? 'REPLACE PHOTO' : 'CHOOSE PHOTO'}</button>{imageUrl && <button type="button" className="button ghost" onClick={removePhoto}>REMOVE PHOTO</button>}</div>}
@@ -658,15 +658,15 @@ function Studio() {
         <input type="checkbox" checked={photoConsent} onChange={(event) => setPhotoConsent(event.target.checked)} disabled={submitted || !accountUserId || Boolean(ownedProfileSlug)}/>
         I consent to my photograph and graduate profile being displayed publicly on the SJUIT graduation site. *
       </label>
-      {submitting && <div className="upload-progress-wrap" role="status"><label htmlFor="graduate-upload-progress">Uploading portrait: {photoProgress}%</label><progress id="graduate-upload-progress" value={photoProgress} max="100"/></div>}
-      {!isSupabaseConfigured && <p className="form-error" role="status">Profile publishing is unavailable until the Supabase connection is configured. You can still preview your hologram.</p>}
+      {submitting && <div className="upload-progress-wrap" role="status"><label htmlFor="graduate-upload-progress">Adding your photo: {photoProgress}%</label><progress id="graduate-upload-progress" value={photoProgress} max="100"/></div>}
+      {!isSupabaseConfigured && <p className="form-error" role="status">Sharing a profile is unavailable right now. You can still preview your hologram.</p>}
       {error && <p className="form-error" role="alert">{error}</p>}
-      {submitted && <div className="success-state" role="status">Your profile is published. <Link to={`/graduate/${profileSlug}`}>View your graduate profile</Link>.</div>}
+      {submitted && <div className="success-state" role="status">Your profile is now visible. <Link to={`/graduate/${profileSlug}`}>View your graduate profile</Link>.</div>}
       <button className="button primary generate" onClick={submitProfile} disabled={submitting || submitted || !isSupabaseConfigured || !accountUserId || Boolean(ownedProfileSlug)}>{submitting ? 'PUBLISHING…' : submitted ? 'PROFILE PUBLISHED' : 'SHARE MY PROFILE'} <ArrowRight size={17}/></button>
     </div>
     <div className="studio-preview">
       <PortraitDisplay imageUrl={imageUrl} name={fullName || 'Your graduate portrait'} showControl/>
-      {imageUrl && <div className="generated-info"><p>LOCAL HOLOGRAM PREVIEW · CLASS OF 2026</p><h2>{fullName || 'Your name'}</h2><span>{programme || 'Your programme'}</span>{message && <blockquote>“{message}”</blockquote>}</div>}
+      {imageUrl && <div className="generated-info"><p>HOLOGRAM PREVIEW · CLASS OF 2026</p><h2>{fullName || 'Your name'}</h2><span>{programme || 'Your programme'}</span>{message && <blockquote>“{message}”</blockquote>}</div>}
       {submitted && <div className="submission-notice" role="status">Thanks for sharing, {fullName.split(' ')[0] || 'friend'}! Your profile is now published in the graduate gallery.</div>}
     </div>
   </div>
@@ -782,7 +782,7 @@ function ProfileEditor({ graduate, onSaved, moderatorAllowed = false }: { gradua
     <label htmlFor="edit-graduate-name">YOUR NAME</label><input id="edit-graduate-name" value={fullName} onChange={(event) => setFullName(event.target.value)} maxLength={120} required/>
     <label htmlFor="edit-graduate-programme">DEGREE / PROGRAMME</label><select id="edit-graduate-programme" value={programme} onChange={(event) => setProgramme(event.target.value)} required>{programmeGroups.map(({ institution, programmes }) => <optgroup key={institution} label={institution}>{programmes.map((course) => <option key={course}>{course}</option>)}</optgroup>)}</select>
     <label htmlFor="edit-graduate-message">PERSONAL MESSAGE</label><textarea id="edit-graduate-message" value={message} onChange={(event) => setMessage(event.target.value)} maxLength={180} required/>
-    <label htmlFor="edit-graduate-handle">SOCIAL HANDLE</label><input id="edit-graduate-handle" value={handle} onChange={(event) => setHandle(event.target.value)} maxLength={50} placeholder="Optional"/>
+    <label htmlFor="edit-graduate-handle">SOCIAL MEDIA NAME</label><input id="edit-graduate-handle" value={handle} onChange={(event) => setHandle(event.target.value)} maxLength={50} placeholder="Optional"/>
     <label htmlFor="replace-graduate-photo">REPLACE PHOTO</label><input id="replace-graduate-photo" type="file" accept="image/jpeg,image/png,image/webp" disabled={moderatorAllowed} onChange={(event) => {
       const file = event.currentTarget.files?.[0]
       if (file) void compressPhoto(file).then(setPhoto).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : 'The selected photo could not be processed.'))
@@ -814,8 +814,8 @@ function Profile() {
   const createQrCode = async () => {
     try {
       setQrCode(await QRCode.toDataURL(window.location.href, { width: 256, margin: 1 }))
-    } catch (cause) {
-      setReportMessage(cause instanceof Error ? cause.message : 'A QR code could not be generated.')
+    } catch {
+      setReportMessage('The scannable code could not be created. Please try again.')
     }
   }
   const reportProfile = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -853,13 +853,13 @@ function Profile() {
       <blockquote>“{displayedGraduate.personal_message}”</blockquote>
       <div className="profile-actions">
         <button className="button primary" onClick={() => void share()}><Share2 size={17}/> COPY PROFILE LINK</button>
-        <button className="button ghost" onClick={() => void createQrCode()}>SHOW QR CODE</button>
+        <button className="button ghost" onClick={() => void createQrCode()}>SHOW SCANNABLE CODE</button>
         <Link className="button ghost" to="/graduates">BACK TO THE CLASS</Link>
       </div>
-      {qrCode && <a className="profile-qr" href={qrCode} download={`${displayedGraduate.slug}-qr.png`}><img src={qrCode} alt={`QR code linking to ${displayedGraduate.full_name}'s public graduate profile`}/><span>DOWNLOAD PROFILE QR</span></a>}
+      {qrCode && <a className="profile-qr" href={qrCode} download={`${displayedGraduate.slug}-qr.png`}><img src={qrCode} alt={`Scannable code linking to ${displayedGraduate.full_name}'s profile`}/><span>DOWNLOAD SCANNABLE CODE</span></a>}
       {userId && <form className="profile-report-form" onSubmit={reportProfile}>
         <label htmlFor="profile-report-reason">REPORT THIS PROFILE</label>
-        <textarea id="profile-report-reason" value={reportReason} onChange={(event) => setReportReason(event.target.value)} minLength={5} maxLength={500} required placeholder="Tell moderators what needs attention"/>
+        <textarea id="profile-report-reason" value={reportReason} onChange={(event) => setReportReason(event.target.value)} minLength={5} maxLength={500} required placeholder="Tell the site team what needs attention"/>
         {reportMessage && <p className="form-error" role="status">{reportMessage}</p>}
         <button className="button ghost" type="submit" disabled={reporting}>{reporting ? 'SENDING…' : 'REPORT PROFILE'}</button>
       </form>}
@@ -938,7 +938,7 @@ function Memories() {
       return
     }
     if (!isSupabaseConfigured) {
-      setError('Memory uploads are unavailable until the Supabase connection is configured.')
+      setError('Sharing memories is unavailable right now. Please try again later.')
       return
     }
     if (!userId) {
@@ -1254,6 +1254,26 @@ type ModerationReport = { id: string; target_type: string; target_id: string; re
 type ModeratedClassContent = { id: string; caption?: string; sender_name?: string; message?: string; approval_status: string; created_at: string }
 type AuditEntry = { id: number; entity_type: string; entity_id: string; action: string; details: Record<string, unknown>; created_at: string }
 
+function readableContentStatus(status: string): string {
+  if (status === 'approved') return 'Visible'
+  if (status === 'rejected' || status === 'removed') return 'Removed'
+  return 'Needs attention'
+}
+
+function readableAuditAction(entry: AuditEntry): string {
+  const contentType = entry.entity_type === 'graduation_memories' ? 'Memory' : 'Congratulations'
+  switch (entry.action) {
+    case 'profile_removed': return 'Graduate profile removed'
+    case 'profile_restored': return 'Graduate profile restored'
+    case 'featured_status_changed': return 'Featured graduate setting changed'
+    case 'profile_status_changed': return 'Graduate profile visibility changed'
+    case 'content_removed': return `${contentType} removed`
+    case 'content_status_changed': return `${contentType} visibility changed`
+    case 'content_edited': return `${contentType} text edited`
+    default: return 'Site content updated'
+  }
+}
+
 function ClassContentEditor({ table, item, onSaved }: {
   table: 'graduation_memories' | 'congratulations'
   item: ModeratedClassContent
@@ -1285,7 +1305,7 @@ function ClassContentEditor({ table, item, onSaved }: {
   }
 
   return <details className="profile-edit-panel">
-    <summary>EDIT CONTENT</summary>
+    <summary>EDIT TEXT</summary>
     <form onSubmit={save}>
       {table === 'graduation_memories'
         ? <><label htmlFor={`memory-caption-${item.id}`}>CAPTION</label><textarea id={`memory-caption-${item.id}`} value={caption} onChange={(event) => setCaption(event.target.value)} minLength={1} maxLength={500} required/></>
@@ -1472,7 +1492,7 @@ function Admin() {
       if (!supabase) throw new Error('Supabase is not configured.')
       const { error } = await supabase.rpc('set_moderator_username', { target_username: moderatorUsername.trim(), enabled })
       if (error) throw error
-      setModeratorMessage(`Moderator access ${enabled ? 'granted to' : 'revoked from'} ${moderatorUsername.trim()}.`)
+      setModeratorMessage(`Content manager access ${enabled ? 'given to' : 'removed from'} ${moderatorUsername.trim()}.`)
       setModeratorUsername('')
     } catch (cause) {
       setModeratorMessage(cause instanceof Error ? cause.message : 'Moderator access could not be changed.')
@@ -1491,33 +1511,33 @@ function Admin() {
       }).eq('setting_key', 'ceremony')
       if (error) throw error
       await loadModerationData()
-      setModeratorMessage('Event settings saved. The countdown and hologram wall will update live.')
+      setModeratorMessage('Event details saved. The countdown and hologram wall will update right away.')
     } catch (cause) {
       setPanelError(cause instanceof Error ? cause.message : 'Event settings could not be saved.')
     }
   }
 
-  if (checkingRole) return <p className="loading-state" role="status">Checking administrator access…</p>
+  if (checkingRole) return <p className="loading-state" role="status">Checking site access…</p>
   if (!userId) return <section className="page-section admin-page">
-    <header className="page-header"><p className="eyebrow">SITE ADMINISTRATION</p><h1>Moderator <em>sign in</em></h1></header>
+    <header className="page-header"><p className="eyebrow">SITE TEAM</p><h1>Content manager <em>sign in</em></h1></header>
     <form className="graduate-account-form admin-login" onSubmit={signIn}>
-      <label htmlFor="admin-username">USERNAME</label><input id="admin-username" value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" required/>
+      <label htmlFor="admin-username">USER NAME</label><input id="admin-username" value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" required/>
       <label htmlFor="admin-password">PASSWORD</label><input id="admin-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required/>
       {loginError && <p className="form-error" role="alert">{loginError}</p>}
-      <button className="button primary" disabled={busy}>{busy ? 'SIGNING IN…' : 'SIGN IN'}</button>
+      <button className="button primary" disabled={busy}>{busy ? 'PLEASE WAIT…' : 'SIGN IN'}</button>
     </form>
   </section>
-  if (!['owner', 'moderator'].includes(role)) return <section className="page-section admin-page"><header className="page-header"><p className="eyebrow">SITE ADMINISTRATION</p><h1>Access <em>restricted</em></h1></header><p className="empty-state" role="status">{roleError || 'This account does not have moderator access.'}</p></section>
+  if (!['owner', 'moderator'].includes(role)) return <section className="page-section admin-page"><header className="page-header"><p className="eyebrow">SITE TEAM</p><h1>Access <em>restricted</em></h1></header><p className="empty-state" role="status">{roleError || 'This account does not have content manager access.'}</p></section>
 
   return <section className="page-section admin-page">
-    <header className="page-header"><p className="eyebrow">{role.toUpperCase()} CONTROLS</p><h1>Moderate the <em>universe</em></h1><p>Profiles publish immediately. Use these tools only when content needs moderation.</p></header>
+    <header className="page-header"><p className="eyebrow">{role === 'owner' ? 'SITE OWNER' : 'CONTENT MANAGER'}</p><h1>Manage the <em>universe</em></h1><p>Graduate profiles appear right away. Use these tools to manage content when needed.</p></header>
     {panelError && <p className="form-error" role="alert">{panelError}</p>}
     <section className="moderation-section"><h2>Graduate profiles</h2>
       {graduates.map((graduate) => <article className="moderation-row" key={graduate.id}>
-        <div><h3>{graduate.full_name}</h3><p>{graduate.programme} · {graduate.slug}</p></div>
+        <div><h3>{graduate.full_name}</h3><p>{graduate.programme}</p></div>
         <div className="moderation-actions">
           <button className="button ghost" onClick={() => void setProfileStatus(graduate, graduate.approval_status === 'removed' ? 'approved' : 'removed')}>{graduate.approval_status === 'removed' ? 'RESTORE PROFILE' : 'REMOVE PROFILE'}</button>
-          <button className="button ghost" onClick={() => void setFeatured(graduate)}>{graduate.is_featured ? 'UNFEATURE' : 'FEATURE'}</button>
+          <button className="button ghost" onClick={() => void setFeatured(graduate)}>{graduate.is_featured ? 'REMOVE HIGHLIGHT' : 'HIGHLIGHT GRADUATE'}</button>
           <details><summary>EDIT PROFILE</summary><ProfileEditor graduate={graduate} moderatorAllowed onSaved={() => void loadModerationData()}/></details>
           <Link className="button ghost" to={`/graduate/${graduate.slug}`}>VIEW</Link>
         </div>
@@ -1526,43 +1546,43 @@ function Admin() {
     </section>
     <section className="moderation-section"><h2>Reports</h2>
       {reports.map((report) => <article className="moderation-row" key={report.id}>
-        <div><h3>{report.target_type} report</h3><p>{report.reason} · {report.target_id}</p></div>
+        <div><h3>{report.target_type === 'graduate' ? 'Graduate profile report' : report.target_type === 'memory' ? 'Memory report' : 'Congratulations report'}</h3><p>{report.reason}</p></div>
         <div className="moderation-actions">
           <Link className="button ghost" to={report.target_type === 'graduate'
             ? `/graduate/${graduates.find((graduate) => graduate.id === report.target_id)?.slug ?? ''}`
             : report.target_type === 'memory'
               ? `/memories#${report.target_id}`
               : `/congratulations#${report.target_id}`}>VIEW REPORTED CONTENT</Link>
-          <button className="button ghost" onClick={() => void updateReport(report, 'reviewed')}>MARK REVIEWED</button>
-          <button className="button ghost" onClick={() => void updateReport(report, 'dismissed')}>DISMISS</button>
+          <button className="button ghost" onClick={() => void updateReport(report, 'reviewed')}>MARK AS CHECKED</button>
+          <button className="button ghost" onClick={() => void updateReport(report, 'dismissed')}>CLOSE REPORT</button>
         </div>
       </article>)}
       {!reports.length && <p className="empty-state">No open reports.</p>}
     </section>
     <section className="moderation-section"><h2>Class memories</h2>
-      {memories.map((item) => <article className="moderation-row" key={item.id}><p>{item.caption} · {item.approval_status}</p><div className="moderation-actions"><ClassContentEditor table="graduation_memories" item={item} onSaved={() => void loadModerationData()}/>{item.approval_status !== 'rejected' && <button className="button ghost" onClick={() => void updateContentStatus('graduation_memories', item, 'rejected')}>REMOVE</button>}{item.approval_status === 'rejected' && <button className="button ghost" onClick={() => void updateContentStatus('graduation_memories', item, 'approved')}>RESTORE</button>}</div></article>)}
+      {memories.map((item) => <article className="moderation-row" key={item.id}><p>{item.caption} · {readableContentStatus(item.approval_status)}</p><div className="moderation-actions"><ClassContentEditor table="graduation_memories" item={item} onSaved={() => void loadModerationData()}/>{item.approval_status !== 'rejected' && <button className="button ghost" onClick={() => void updateContentStatus('graduation_memories', item, 'rejected')}>REMOVE</button>}{item.approval_status === 'rejected' && <button className="button ghost" onClick={() => void updateContentStatus('graduation_memories', item, 'approved')}>RESTORE</button>}</div></article>)}
       {!memories.length && <p className="empty-state">No memory submissions.</p>}
     </section>
     <section className="moderation-section"><h2>Congratulations</h2>
-      {congratulations.map((item) => <article className="moderation-row" key={item.id}><p>{item.sender_name}: {item.message} · {item.approval_status}</p><div className="moderation-actions"><ClassContentEditor table="congratulations" item={item} onSaved={() => void loadModerationData()}/>{item.approval_status !== 'rejected' && <button className="button ghost" onClick={() => void updateContentStatus('congratulations', item, 'rejected')}>REMOVE</button>}{item.approval_status === 'rejected' && <button className="button ghost" onClick={() => void updateContentStatus('congratulations', item, 'approved')}>RESTORE</button>}</div></article>)}
+      {congratulations.map((item) => <article className="moderation-row" key={item.id}><p>{item.sender_name}: {item.message} · {readableContentStatus(item.approval_status)}</p><div className="moderation-actions"><ClassContentEditor table="congratulations" item={item} onSaved={() => void loadModerationData()}/>{item.approval_status !== 'rejected' && <button className="button ghost" onClick={() => void updateContentStatus('congratulations', item, 'rejected')}>REMOVE</button>}{item.approval_status === 'rejected' && <button className="button ghost" onClick={() => void updateContentStatus('congratulations', item, 'approved')}>RESTORE</button>}</div></article>)}
       {!congratulations.length && <p className="empty-state">No congratulations submissions.</p>}
     </section>
-    {role === 'owner' && <section className="moderation-section"><h2>Moderator access</h2>
-      <label htmlFor="moderator-username">ACCOUNT USERNAME</label><input id="moderator-username" value={moderatorUsername} onChange={(event) => setModeratorUsername(event.target.value)} minLength={3} maxLength={30}/>
-      <div className="moderation-actions"><button className="button primary" onClick={() => void setModerator(true)} disabled={!moderatorUsername.trim()}>GRANT MODERATOR</button><button className="button ghost" onClick={() => void setModerator(false)} disabled={!moderatorUsername.trim()}>REVOKE MODERATOR</button></div>
+    {role === 'owner' && <section className="moderation-section"><h2>Site team access</h2>
+      <label htmlFor="moderator-username">ACCOUNT USER NAME</label><input id="moderator-username" value={moderatorUsername} onChange={(event) => setModeratorUsername(event.target.value)} minLength={3} maxLength={30}/>
+      <div className="moderation-actions"><button className="button primary" onClick={() => void setModerator(true)} disabled={!moderatorUsername.trim()}>GIVE CONTENT MANAGER ACCESS</button><button className="button ghost" onClick={() => void setModerator(false)} disabled={!moderatorUsername.trim()}>REMOVE CONTENT MANAGER ACCESS</button></div>
       {moderatorMessage && <p className="success-state" role="status">{moderatorMessage}</p>}
     </section>}
     {role === 'owner' && <section className="moderation-section"><h2>Event settings</h2>
       <form onSubmit={saveEventSettings}>
         <label htmlFor="event-title">EVENT TITLE</label><input id="event-title" value={eventTitle} onChange={(event) => setEventTitle(event.target.value)} minLength={3} maxLength={120} required/>
         <label htmlFor="event-date">CEREMONY DATE AND TIME</label><input id="event-date" type="datetime-local" value={ceremonyAt} onChange={(event) => setCeremonyAt(event.target.value)} required/>
-        <label><input type="checkbox" checked={wallEnabled} onChange={(event) => setWallEnabled(event.target.checked)}/> ENABLE PUBLIC HOLOGRAM WALL</label>
+        <label><input type="checkbox" checked={wallEnabled} onChange={(event) => setWallEnabled(event.target.checked)}/> SHOW THE HOLOGRAM WALL</label>
         <button className="button primary" type="submit">SAVE EVENT SETTINGS</button>
       </form>
       {moderatorMessage && <p className="success-state" role="status">{moderatorMessage}</p>}
     </section>}
-    <section className="moderation-section"><h2>Recent moderation audit</h2>
-      {auditLogs.map((entry) => <article className="moderation-row" key={entry.id}><p>{entry.action} · {entry.entity_type} · {entry.entity_id}</p><time>{new Date(entry.created_at).toLocaleString()}</time></article>)}
+    <section className="moderation-section"><h2>Recent site activity</h2>
+      {auditLogs.map((entry) => <article className="moderation-row" key={entry.id}><p>{readableAuditAction(entry)}</p><time>{new Date(entry.created_at).toLocaleString()}</time></article>)}
     </section>
   </section>
 }

@@ -58,7 +58,7 @@ export default function PortraitDisplay({ imageUrl, showControl = false, enableC
       portraitRendererRef.current = activeRenderer
       activeRenderer.setHologram(hologramEnabledRef.current)
     }).catch(() => {
-      if (!cancelled) setRendererError({ imageUrl, message: 'The hologram renderer could not be loaded. Your photo preview is still available.' })
+      if (!cancelled) setRendererError({ imageUrl, message: 'The hologram effect is unavailable. Your photo is still shown.' })
     })
 
     return () => {

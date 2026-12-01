@@ -117,7 +117,7 @@ export function createPortraitRenderer(
   const handleContextLost = (event: Event) => {
     event.preventDefault()
     stopRendering()
-    onStatus(false, 'The portrait renderer paused. Your photo preview is still available.')
+    onStatus(false, 'The hologram effect paused. Your photo is still available.')
   }
 
   const handleContextRestored = () => {
@@ -202,13 +202,13 @@ export function createPortraitRenderer(
       },
       undefined,
       () => {
-        if (!disposed) onStatus(false, 'The portrait could not be loaded into the renderer. Your photo preview is still available.')
+        if (!disposed) onStatus(false, 'The hologram effect could not be shown. Your photo is still available.')
       },
     )
     texture.colorSpace = THREE.SRGBColorSpace
   } catch {
     dispose()
-    onStatus(false, 'WebGL is unavailable. Your photo preview is still available.')
+    onStatus(false, 'The hologram effect is unavailable. Your photo is still available.')
   }
 
   return {

@@ -59,7 +59,7 @@ Deno.serve(async (request) => {
   const action = body.action
   const username = typeof body.username === 'string' ? body.username.trim().toLowerCase() : ''
   if (!validUsername(username) || !['sign_up', 'sign_in', 'password_reset'].includes(String(action))) {
-    return respond({ error: 'Enter a valid username and try again.' }, 400)
+    return respond({ error: 'Enter a valid user name and try again.' }, 400)
   }
 
   const forwardedIp = request.headers.get('cf-connecting-ip') ??
@@ -109,7 +109,7 @@ Deno.serve(async (request) => {
       console.error('Username registry insert failed.', usernameError)
       const { error: cleanupError } = await adminClient.auth.admin.deleteUser(signup.user.id)
       if (cleanupError) console.error('Could not roll back incomplete username signup.', cleanupError)
-      return respond({ error: 'That username could not be registered. Choose another and retry.' }, 409)
+      return respond({ error: 'That user name could not be registered. Choose another and try again.' }, 409)
     }
 
     return respond({
@@ -130,7 +130,7 @@ Deno.serve(async (request) => {
   }
   if (!usernameRecord) {
     if (action === 'password_reset') return respond({ ok: true })
-    return respond({ error: 'Invalid username or password.' }, 401)
+    return respond({ error: 'Invalid user name or password.' }, 401)
   }
 
   const { data: authUser, error: userError } = await adminClient.auth.admin.getUserById(usernameRecord.user_id)
@@ -151,14 +151,14 @@ Deno.serve(async (request) => {
   }
 
   if (typeof body.password !== 'string' || body.password.length < 1 || body.password.length > 128) {
-    return respond({ error: 'Invalid username or password.' }, 401)
+    return respond({ error: 'Invalid user name or password.' }, 401)
   }
   const { data: signIn, error: signInError } = await publicClient.auth.signInWithPassword({
     email: authUser.user.email,
     password: body.password,
   })
   if (signInError || !signIn.session) {
-    return respond({ error: 'Invalid username or password.' }, 401)
+    return respond({ error: 'Invalid user name or password.' }, 401)
   }
 
   return respond({ ok: true, session: signIn.session })
