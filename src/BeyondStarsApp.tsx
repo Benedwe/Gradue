@@ -655,11 +655,10 @@ function Studio() {
       </div>
       {!submitted && <div className="photo-actions"><button type="button" className="button ghost" onClick={() => photoInputRef.current?.click()} disabled={submitted || !accountUserId || Boolean(ownedProfileSlug)}>{imageUrl ? 'REPLACE PHOTO' : 'CHOOSE PHOTO'}</button>{imageUrl && <button type="button" className="button ghost" onClick={removePhoto}>REMOVE PHOTO</button>}</div>}
       <label className="photo-consent">
-        <input type="checkbox" checked={photoConsent} onChange={(event) => setPhotoConsent(event.target.checked)} disabled={submitted || !accountUserId || Boolean(ownedProfileSlug)}/>
+        <input type="checkbox" checked={photoConsent} onChange={(event) => setPhotoConsent(event.target.checked)} disabled={submitted || Boolean(ownedProfileSlug)}/>
         I consent to my photograph and graduate profile being displayed publicly on the SJUIT graduation site. *
       </label>
       {submitting && <div className="upload-progress-wrap" role="status"><label htmlFor="graduate-upload-progress">Adding your photo: {photoProgress}%</label><progress id="graduate-upload-progress" value={photoProgress} max="100"/></div>}
-      {!isSupabaseConfigured && <p className="form-error" role="status">This site is not ready to receive profiles yet. Please contact the site team.</p>}
       {error && <p className="form-error" role="alert">{error}</p>}
       {submitted && <div className="success-state" role="status">Your profile is now visible. <Link to={`/graduate/${profileSlug}`}>View your graduate profile</Link>.</div>}
       <button className="button primary generate" onClick={submitProfile} disabled={submitting || submitted || !isSupabaseConfigured || !accountUserId || Boolean(ownedProfileSlug)}>{submitting ? 'PUBLISHING…' : submitted ? 'PROFILE PUBLISHED' : 'SHARE MY PROFILE'} <ArrowRight size={17}/></button>
